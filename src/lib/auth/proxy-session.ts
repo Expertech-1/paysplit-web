@@ -21,9 +21,15 @@ export type ProxySession =
   | { status: "ended"; role: null }
   | { status: "anonymous"; role: null };
 
-// Parallel requests carrying the same refresh token share one refresh call, so
-// rotation does not trip the API's reuse detection. Scope: one server instance.
-const refreshesInFlight = new Map<string, Promise<SessionTokens>>();
+/**
+ * Refresh tokens are single use: presenting a rotated one revokes the session.
+ * Requests carrying the same refresh token share one refresh call, and its result
+ * stays reusable for a short grace period, because a request sent before the
+ * browser stored the rotated cookie still carries the old token.
+ * Scope: one server instance.
+ */
+const ROTATION_GRACE_MS = 30_000;
+const refreshes = new Map<string, Promise<SessionTokens>>();
 
 export async function resolveProxySession(request: NextRequest): Promise<ProxySession> {
   const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -37,7 +43,7 @@ export async function resolveProxySession(request: NextRequest): Promise<ProxySe
     const tokens = await refreshOnce(refreshToken, request);
     return { status: "refreshed", role: tokens.user.role, tokens };
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return { status: "ended", role: null };
+    if (isRejectedRefreshToken(error)) return { status: "ended", role: null };
     // API unreachable: keep the cookies so the next request can try again.
     console.error("Session refresh failed", { error: error instanceof Error ? error.name : "unknown" });
     return { status: "anonymous", role: null };
@@ -45,12 +51,19 @@ export async function resolveProxySession(request: NextRequest): Promise<ProxySe
 }
 
 function refreshOnce(refreshToken: string, request: NextRequest): Promise<SessionTokens> {
-  const pending = refreshesInFlight.get(refreshToken);
-  if (pending) return pending;
+  const shared = refreshes.get(refreshToken);
+  if (shared) return shared;
 
-  const refresh = refreshSession(refreshToken, readClientContext(request.headers)).finally(() =>
-    refreshesInFlight.delete(refreshToken),
+  const refresh = refreshSession(refreshToken, readClientContext(request.headers));
+  refreshes.set(refreshToken, refresh);
+  refresh.then(
+    () => setTimeout(() => refreshes.delete(refreshToken), ROTATION_GRACE_MS).unref(),
+    () => refreshes.delete(refreshToken),
   );
-  refreshesInFlight.set(refreshToken, refresh);
   return refresh;
+}
+
+/** The API refused the token itself (any 4xx except rate limiting), so the session is over. */
+function isRejectedRefreshToken(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429;
 }
