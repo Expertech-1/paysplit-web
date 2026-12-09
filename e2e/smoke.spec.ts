@@ -36,7 +36,7 @@ test.describe("smoke", () => {
   test("explains when the API cannot be reached", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill("ada@example.com");
-    await page.getByLabel("Password").fill("a password");
+    await page.getByLabel("Password", { exact: true }).fill("a password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: "We couldn't reach PaySplit" })).toBeVisible();
