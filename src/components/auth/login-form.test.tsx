@@ -12,7 +12,7 @@ const mockedLoginAction = vi.mocked(loginAction);
 
 async function fillAndSubmit(email: string, password: string) {
   const user = userEvent.setup();
-  if (email) await user.type(screen.getByLabelText("Email address"), email);
+  if (email) await user.type(screen.getByLabelText("Email"), email);
   if (password) await user.type(screen.getByLabelText("Password"), password);
   await user.click(screen.getByRole("button", { name: "Sign in" }));
 }
@@ -29,7 +29,7 @@ describe("LoginForm", () => {
 
     expect(await screen.findByText("Enter your email address.")).toBeInTheDocument();
     expect(screen.getByText("Enter your password.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Email address")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
     expect(mockedLoginAction).not.toHaveBeenCalled();
   });
 
@@ -49,5 +49,20 @@ describe("LoginForm", () => {
     await fillAndSubmit("ada@example.com", "wrong password");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Email or password is incorrect.");
+  });
+
+  it("lets the user show and hide the password", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const password = screen.getByLabelText("Password");
+    const toggle = screen.getByRole("button", { name: "Show password" });
+
+    await user.click(toggle);
+    expect(password).toHaveAttribute("type", "text");
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(toggle);
+    expect(password).toHaveAttribute("type", "password");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 });

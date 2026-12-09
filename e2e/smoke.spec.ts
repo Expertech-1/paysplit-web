@@ -6,7 +6,7 @@ test.describe("smoke", () => {
     await page.goto("/dashboard");
 
     await expect(page).toHaveURL("/login?next=%2Fdashboard");
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome back!" })).toBeVisible();
   });
 
   test("serves a nonce-based CSP and security headers", async ({ request }) => {
@@ -35,8 +35,8 @@ test.describe("smoke", () => {
 
   test("explains when the API cannot be reached", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("Email address").fill("ada@example.com");
-    await page.getByLabel("Password").fill("a password");
+    await page.getByLabel("Email").fill("ada@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("a password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: "We couldn't reach PaySplit" })).toBeVisible();

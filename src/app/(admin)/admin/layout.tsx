@@ -7,10 +7,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   return (
     <>
-      <AppHeader homeHref="/admin" userName={`${admin.firstName} ${admin.lastName}`} navLabel="Admin">
+      <AppHeader homeHref="/admin" user={admin} navLabel="Admin">
         <NavLink href="/admin">Overview</NavLink>
       </AppHeader>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="main" className="mx-auto w-full max-w-360 flex-1 px-4 py-8 md:px-9">
         {children}
       </main>
     </>

@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
+import { FormActionsDivider } from "@/components/auth/form-actions-divider";
 import { applyFieldErrors } from "@/components/form/apply-field-errors";
 import { FormAlert } from "@/components/form/form-alert";
 import { TextField } from "@/components/form/text-field";
@@ -30,12 +31,13 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-5">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
       <FormAlert message={formError} />
       <TextField
-        label="Email address"
+        label="Email"
         type="email"
         autoComplete="email"
+        placeholder="Enter your email"
         registration={form.register("email")}
         error={errors.email?.message}
       />
@@ -43,18 +45,17 @@ export function LoginForm({ next }: { next?: string }) {
         label="Password"
         type="password"
         autoComplete="current-password"
+        placeholder="Enter your password"
         registration={form.register("password")}
         error={errors.password?.message}
       />
-      <Button type="submit" disabled={isSubmitting} className="w-full">
+      <FormActionsDivider />
+      <Button type="submit" size="xl" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        New to PaySplit?{" "}
-        <Link href="/register" className="font-medium text-primary underline underline-offset-4">
-          Create an account
-        </Link>
-      </p>
+      <AuthSwitchLink prompt="Don’t have an account?" href="/register">
+        Create one
+      </AuthSwitchLink>
     </form>
   );
 }
