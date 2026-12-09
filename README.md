@@ -46,6 +46,10 @@ No variable is `NEXT_PUBLIC_*`: the browser only talks to this app.
 
 The API's OpenAPI spec is the contract; never hand-copy API types. Run `pnpm api:types` after the API changes. Until the API publishes its spec, `src/lib/api/auth.ts` checks auth responses at runtime with Zod.
 
+## Deploying
+
+Vercel, with server functions in Frankfurt next to the API (`vercel.json`). The checklist is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Rules
 
 Read [CLAUDE.md](CLAUDE.md) and [docs/ENGINEERING_RULES.md](docs/ENGINEERING_RULES.md) before changing code. CI (lint, typecheck, test, build, e2e, CodeQL, gitleaks) must be green before merge.
