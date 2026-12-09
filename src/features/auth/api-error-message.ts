@@ -6,6 +6,8 @@ import type { FormResult } from "./form-result";
 
 const UNAVAILABLE = "We couldn't reach PaySplit just now. Check your connection and try again in a moment.";
 
+const UNEXPECTED = "Something went wrong on our side. Try again, and contact support if it keeps happening.";
+
 const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "Email or password is incorrect.",
   RATE_LIMITED: "Too many attempts. Wait a few minutes, then try again.",
@@ -14,13 +16,13 @@ const MESSAGES: Record<string, string> = {
 
 /** Turns any error from an auth API call into a message the form can show. */
 export function toFormError<Field extends string>(error: unknown, fields: readonly Field[]): FormResult<Field> {
-  if (!(error instanceof ApiError)) {
+  if (!(error instanceof ApiError) || error.status >= 500) {
     console.error("Auth request failed", { error: error instanceof Error ? error.name : "unknown" });
     return { status: "error", message: UNAVAILABLE };
   }
   return {
     status: "error",
-    message: MESSAGES[error.code] ?? UNAVAILABLE,
+    message: MESSAGES[error.code] ?? UNEXPECTED,
     fieldErrors: pickKnownFields(error.fields, fields),
   };
 }
