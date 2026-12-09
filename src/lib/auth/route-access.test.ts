@@ -47,7 +47,17 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/dashboard?tab=1")).toBe("/dashboard?tab=1");
   });
 
-  it.each([undefined, null, "", "https://evil.example", "//evil.example", "/\\evil.example", "dashboard"])(
+  it.each([
+    undefined,
+    null,
+    "",
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "dashboard",
+  ])(
     "falls back to the dashboard for %s",
     (next) => {
       expect(safeNextPath(next)).toBe("/dashboard");

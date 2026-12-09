@@ -34,8 +34,20 @@ export function decideNavigation(
   return { type: "allow" };
 }
 
-/** Accepts only same-site relative paths, so a `next` parameter cannot redirect off-site. */
+const INTERNAL_ORIGIN = "http://paysplit.internal";
+
+/**
+ * Accepts only paths on this site, so a `next` parameter cannot redirect off-site.
+ * Parses like a browser does (which strips tabs and newlines, so a prefix check
+ * would let "/\t/evil.example" through) and requires the origin to stay the same.
+ */
 export function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return HOME_PATH;
-  return next;
+  if (!next?.startsWith("/")) return HOME_PATH;
+  try {
+    const url = new URL(next, INTERNAL_ORIGIN);
+    if (url.origin !== INTERNAL_ORIGIN) return HOME_PATH;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return HOME_PATH;
+  }
 }
