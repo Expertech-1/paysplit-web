@@ -1,0 +1,25 @@
+/*
+ * Design tokens. PLACEHOLDER values until the Figma variables are exported;
+ * replace the values here and keep the names. Every pair used for text meets
+ * WCAG 2.2 AA contrast (>= 4.5:1) on its background.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #525252;
+  --accent: #f0fdfa;
+  --accent-foreground: #134e4a;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --destructive: #b91c1c;
+  --border: #e5e5e5;
+  --input: #737373;
+  --ring: #0f766e;
+}
