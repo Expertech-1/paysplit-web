@@ -14,7 +14,7 @@ async function fillForm(overrides: Partial<Record<string, string>> = {}) {
   const values = {
     "First name": "Ada",
     "Last name": "Obi",
-    "Email address": "ada@example.com",
+    "Email": "ada@example.com",
     Password: "correct horse battery",
     "Confirm password": "correct horse battery",
     ...overrides,

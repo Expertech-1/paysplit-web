@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 
+import { AuthHeader } from "@/components/auth/auth-header";
 import { RegisterForm } from "@/components/auth/register-form";
 
-export const metadata: Metadata = { title: "Create your account" };
+export const metadata: Metadata = { title: "Create an account" };
 
 export default function RegisterPage() {
   return (
-    <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold">Create your account</h1>
-        <p className="text-sm text-muted-foreground">Set up PaySplit to split your salary automatically.</p>
-      </header>
+    <div className="grid gap-5">
+      <AuthHeader title="Create an account" description="Enter your details to create your PaySplit account." />
       <RegisterForm />
     </div>
   );
