@@ -18,6 +18,7 @@ pnpm dev                     # http://localhost:3000
 | Variable | Where | Purpose |
 | --- | --- | --- |
 | `API_URL` | server only | Base URL of paysplit-api. The app refuses to start without a valid URL. |
+| `PROXY_SHARED_SECRET` | server only | Shared with paysplit-api so it rate-limits each browser, not this server. Required on Vercel production. |
 | `API_OPENAPI_URL` | `pnpm api:types` only | Where to download the API's OpenAPI spec. |
 
 No variable is `NEXT_PUBLIC_*`: the browser only talks to this app.
