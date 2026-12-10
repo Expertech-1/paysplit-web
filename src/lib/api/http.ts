@@ -54,18 +54,22 @@ type ApiRequest = {
  * (`undefined` for 204). Callers validate the body with a Zod schema.
  */
 export async function apiRequest({ method, path, body, accessToken, client }: ApiRequest): Promise<unknown> {
-  const response = await send(method, path, body, buildHeaders(body, accessToken, client));
+  const response = await send(method, path, body, buildHeaders(body, accessToken, client, getServerEnv().PROXY_SHARED_SECRET));
   const payload = await readJson(response);
 
   if (response.ok) return payload;
   throw toApiError(response.status, payload);
 }
 
-function buildHeaders(body: unknown, accessToken?: string, client?: ClientContext): Headers {
+function buildHeaders(body: unknown, accessToken?: string, client?: ClientContext, proxySecret?: string): Headers {
   const headers = new Headers({ Accept: "application/json" });
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  if (client?.ip) headers.set("X-Forwarded-For", client.ip);
+  // The API believes the forwarded IP only alongside the shared secret (paysplit-api src/http/client-ip.ts).
+  if (client?.ip && proxySecret) {
+    headers.set("X-PaySplit-Proxy-Secret", proxySecret);
+    headers.set("X-PaySplit-Client-IP", client.ip);
+  }
   if (client?.userAgent) headers.set("User-Agent", client.userAgent);
   return headers;
 }

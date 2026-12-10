@@ -1,7 +1,8 @@
 # Deploying the web app
 
 The web app runs on Vercel. It talks only to paysplit-api (on Render, see paysplit-api
-`docs/DEPLOYMENT.md`), from the server, so it needs one environment variable and no secrets.
+`docs/DEPLOYMENT.md`), from the server, so it needs only the API's URL and one secret shared with the API. That secret lets the API
+believe the browser IP the web server forwards, so each browser gets its own rate limit.
 
 `vercel.json` pins server functions to Frankfurt (`fra1`), next to the API and its database, so
 each server-side API call stays in one region.
@@ -17,6 +18,7 @@ each server-side API call stays in one region.
    | Key       | Value                                                    |
    | --------- | -------------------------------------------------------- |
    | `API_URL` | the Render URL, e.g. `https://paysplit-api.onrender.com` |
+   | `PROXY_SHARED_SECRET` | the same value as on the API (see the API's deployment guide) |
 
    Do not add a `NEXT_PUBLIC_` variant: the browser never calls the API directly.
 4. Deploy. Copy the production URL (e.g. `https://paysplit-web.vercel.app`) into the API's
