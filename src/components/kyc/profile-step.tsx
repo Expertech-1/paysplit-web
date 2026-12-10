@@ -16,7 +16,7 @@ import type { KycStatus } from "@/lib/api/kyc";
 type ProfileStepProps = {
   defaults: { country: ProfileValues["country"] | null; phoneNumber: string | null };
   countryLocked: boolean;
-  onSaved: (kyc: KycStatus) => void;
+  onSaved: (kyc: KycStatus, profile: ProfileValues) => void;
 };
 
 export function ProfileStep({ defaults, countryLocked, onSaved }: ProfileStepProps) {
@@ -32,7 +32,7 @@ export function ProfileStep({ defaults, countryLocked, onSaved }: ProfileStepPro
     setFormError(undefined);
     const result = await saveProfileAction(values);
     if (result.status === "success") {
-      onSaved(result.kyc);
+      onSaved(result.kyc, values);
       return;
     }
     applyFieldErrors(form.setError, result.fieldErrors);

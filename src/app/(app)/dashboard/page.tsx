@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { KycStatusCard } from "@/components/kyc/kyc-status-card";
+import { KycStatusSection } from "@/components/kyc/kyc-status-section";
+import { LoadingState } from "@/components/states/loading-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { getKycStatus } from "@/lib/api/kyc";
-import { requireAccessToken, requireUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -22,7 +23,11 @@ export default async function DashboardPage() {
           </AlertDescription>
         </Alert>
       )}
-      {user.emailVerified && <KycStatusCard kyc={await getKycStatus({ accessToken: await requireAccessToken() })} />}
+      {user.emailVerified && (
+        <Suspense fallback={<LoadingState label="Loading your verification status…" />}>
+          <KycStatusSection />
+        </Suspense>
+      )}
       <section aria-labelledby="salary-heading" className="rounded-xl border bg-card p-6">
         <h2 id="salary-heading" className="text-lg font-semibold">
           Your salary account

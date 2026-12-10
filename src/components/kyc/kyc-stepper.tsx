@@ -59,8 +59,8 @@ function StepIcon({ state }: { state: StepState }) {
   }
   if (state === "current") {
     return (
-      <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Check aria-hidden="true" className="size-4" />
+      <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary">
+        <span className="size-2.5 rounded-full bg-primary" />
       </span>
     );
   }

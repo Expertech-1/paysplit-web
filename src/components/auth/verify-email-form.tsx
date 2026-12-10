@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { resendVerificationAction, verifyEmailAction } from "@/features/auth/actions";
 import { emailOnlySchema, type EmailOnlyInput } from "@/features/auth/schemas";
 
+const CONNECTION_LOST = "We lost the connection. Check your internet and try again.";
+
 const MISSING_TOKEN = "This link is missing its code. Open the link from the email again, or ask for a new one below.";
 
 /**
@@ -27,7 +29,7 @@ export function VerifyEmailForm({ token }: { token?: string }) {
     if (!token) return;
     setError(undefined);
     setState("verifying");
-    const result = await verifyEmailAction(token);
+    const result = await verifyEmailAction(token).catch(() => ({ status: "error" as const, message: CONNECTION_LOST }));
     if (result.status === "success") {
       setState("verified");
       return;

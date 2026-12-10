@@ -52,8 +52,8 @@ export function KycWizard({ initialKyc, profile }: KycWizardProps) {
             <ProfileStep
               defaults={savedProfile}
               countryLocked={kyc.status !== "not_started"}
-              onSaved={(next) => {
-                setSavedProfile((current) => ({ ...current, country: next.country }));
+              onSaved={(next, saved) => {
+                setSavedProfile(saved);
                 update(next);
               }}
             />

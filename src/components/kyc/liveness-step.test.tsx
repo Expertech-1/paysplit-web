@@ -15,6 +15,7 @@ const stopTrack = vi.fn();
 function mockCamera(getUserMedia: () => Promise<MediaStream>) {
   Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia }, configurable: true });
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  vi.spyOn(HTMLVideoElement.prototype, "videoWidth", "get").mockReturnValue(1280);
 }
 
 const liveStream = () => Promise.resolve({ getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream);
@@ -70,6 +71,31 @@ describe("LivenessStep", () => {
 
     expect(checkLivenessAction).toHaveBeenCalledWith("data:image/jpeg;base64,/9j/selfie");
     expect(onChecked).toHaveBeenCalledWith(approved);
+  });
+
+  it("stops the camera if it fails to play", async () => {
+    mockCamera(liveStream);
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new DOMException("aborted", "AbortError"));
+    render(<LivenessStep failed={false} onChecked={vi.fn()} />);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Start camera" }));
+
+    expect(await screen.findByText("We couldn't start a camera")).toBeInTheDocument();
+    expect(stopTrack).toHaveBeenCalled();
+  });
+
+  it("lets the user retry when the check request fails", async () => {
+    vi.mocked(checkLivenessAction).mockRejectedValue(new Error("network"));
+    mockCamera(liveStream);
+    const user = userEvent.setup();
+    render(<LivenessStep failed={false} onChecked={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Start camera" }));
+    await user.click(await screen.findByRole("button", { name: "Take photo" }));
+    await user.click(screen.getByRole("button", { name: "Use this photo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("lost the connection");
+    expect(screen.getByRole("button", { name: "Use this photo" })).toBeEnabled();
   });
 
   it("explains a failed liveness check", () => {

@@ -38,7 +38,12 @@ export async function verifyIdentityAction(input: IdentityValues): Promise<KycSt
 export async function checkLivenessAction(selfie: string): Promise<KycStepResult<"selfie">> {
   const parsed = selfieSchema.safeParse(selfie);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
-  return run(["selfie"], (caller) => submitLiveness(parsed.data, caller));
+  const result = await run(["selfie"], (caller) => submitLiveness(parsed.data, caller));
+  // The selfie step has no field to highlight, so a selfie field error is the message.
+  if (result.status === "error" && result.fieldErrors?.selfie) {
+    return { status: "error", message: "The photo could not be used. Take it again." };
+  }
+  return result;
 }
 
 async function run<Field extends string>(

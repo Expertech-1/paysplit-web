@@ -26,7 +26,15 @@ export function LivenessStep({ failed, onChecked }: LivenessStepProps) {
   const [formError, setFormError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => stopCamera, []);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCamera();
+    };
+  }, []);
 
   function stopCamera() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -46,19 +54,29 @@ export function LivenessStep({ failed, onChecked }: LivenessStepProps) {
         audio: false,
       });
       streamRef.current = stream;
-      setCamera("live");
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      // The user may have left the step while the permission prompt was open.
+      if (!mountedRef.current || !videoRef.current) {
+        stopCamera();
+        return;
       }
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      setCamera("live");
     } catch (error) {
+      stopCamera();
       setCamera(error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "unavailable");
     }
   }
 
   function takePhoto() {
-    if (!videoRef.current) return;
-    setSelfie(captureSelfie(videoRef.current));
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0) return;
+    try {
+      setSelfie(captureSelfie(video));
+    } catch {
+      setFormError("We couldn't take the photo. Try again, or use another browser.");
+      return;
+    }
     stopCamera();
     setCamera("captured");
   }
@@ -72,8 +90,9 @@ export function LivenessStep({ failed, onChecked }: LivenessStepProps) {
     if (!selfie) return;
     setFormError(undefined);
     setIsSubmitting(true);
-    const result = await checkLivenessAction(selfie);
-    setIsSubmitting(false);
+    const result = await checkLivenessAction(selfie)
+      .catch(() => ({ status: "error" as const, message: "We lost the connection. Check your internet and try again." }))
+      .finally(() => setIsSubmitting(false));
     if (result.status === "success") {
       setSelfie(undefined);
       setCamera("idle");

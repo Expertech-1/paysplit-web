@@ -31,8 +31,12 @@ export const identitySchema = z.object({
 
 export type IdentityValues = z.infer<typeof identitySchema>;
 
-/** A selfie for the liveness check: a JPEG data URL the API accepts (at most 512 KiB). */
+const JPEG_DATA_URL_PREFIX = "data:image/jpeg;base64,";
+// The API's cap: 512 KiB of JPEG, base64-encoded, plus the prefix.
+const MAX_SELFIE_LENGTH = JPEG_DATA_URL_PREFIX.length + Math.ceil((512 * 1024) / 3) * 4;
+
+/** A selfie for the liveness check: a JPEG data URL the API accepts. */
 export const selfieSchema = z
   .string()
-  .startsWith("data:image/jpeg;base64,", "The photo could not be read. Take it again.")
-  .max(700_000, "The photo is too large. Take it again.");
+  .startsWith(JPEG_DATA_URL_PREFIX, "The photo could not be read. Take it again.")
+  .max(MAX_SELFIE_LENGTH, "The photo is too large. Take it again.");
