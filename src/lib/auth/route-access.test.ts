@@ -7,6 +7,8 @@ describe("routeAccess", () => {
     ["/login", "guest"],
     ["/register", "guest"],
     ["/session-expired", "public"],
+    ["/verify-email", "public"],
+    ["/verify", "user"],
     ["/admin", "admin"],
     ["/admin/users", "admin"],
     ["/administrator", "user"],

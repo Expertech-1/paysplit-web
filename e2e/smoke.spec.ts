@@ -42,7 +42,26 @@ test.describe("smoke", () => {
     await expect(page.getByRole("alert").filter({ hasText: "We couldn't reach PaySplit" })).toBeVisible();
   });
 
-  for (const path of ["/login", "/register"]) {
+  test("sends signed-out visitors from identity verification to sign in", async ({ page }) => {
+    await page.goto("/verify");
+
+    await expect(page).toHaveURL("/login?next=%2Fverify");
+  });
+
+  test("opens email verification links without a session and waits for a click", async ({ page }) => {
+    await page.goto("/verify-email?token=abc");
+
+    await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirm my email" })).toBeVisible();
+  });
+
+  test("allows the camera for this site only", async ({ request }) => {
+    const response = await request.get("/login");
+
+    expect(response.headers()["permissions-policy"]).toContain("camera=(self)");
+  });
+
+  for (const path of ["/login", "/register", "/verify-email?token=abc"]) {
     test(`${path} has no detectable accessibility violations`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("main")).toBeVisible();

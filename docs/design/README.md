@@ -43,6 +43,19 @@ Implemented in `src/styles/tokens.css`. Figma values:
 - **App navigation**: logo mark (brand blue, 30 px) + "Paysplit" left; tabs centred (Dashboard, Transactions, Destination, Split Rules), active tab semibold with a 4 px blue bar; right side has search, notifications and a profile chip (avatar + first name), each 40 px with a 12 px radius.
 - Icons are **Vuesax** (bold and linear). The logo mark is Vuesax "forbidden" bold.
 
+## KYC (read 2026-12-10)
+
+Screens: `context/screens/kyc-flow-overview.png` (all six frames) and `kyc-identity.png` (identity step at 1440 px).
+Layout: "Complete KYC" title with a Dashboard / Onboarding breadcrumb; one 20 px-radius card holding a light-blue
+stepper panel (illustration, then Profile Basics, Identity Verification, Biometrics Liveness) and a form panel
+with a "Previous" bar. Identity has a Nigeria / International region choice, a BVN/NIN segmented control and one
+input. Liveness shows a circular camera frame with a green ring and "Take shot". Approval is a modal
+("Identity Approved", "Continue to Setup Checklist").
+
+Code differences: no International option (only Nigeria is supported), no "Skip step" (KYC can't be skipped), the
+stepper icon is a Lucide user icon instead of the 3D illustration, approval shows inline instead of as a modal,
+and the selfie step asks for the camera only after "Start camera".
+
 ## Deliberate differences in code
 
 - Auth screens are full pages with a centred card, not modals over the landing page, and have no close button.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ApiError, ApiUnavailableError } from "@/lib/api/http";
 
-import { toFormError } from "./api-error-message";
+import { toFormError } from "@/lib/forms/api-form-error";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => ({ API_URL: "http://api.test" }) }));
@@ -36,6 +36,16 @@ describe("toFormError", () => {
   it("does not blame the connection for an unknown error code", () => {
     expect(toFormError(new ApiError(403, "ACCOUNT_LOCKED", "x"), FIELDS)).toMatchObject({
       message: expect.stringContaining("Something went wrong on our side"),
+    });
+  });
+});
+
+describe("toFormError with form-specific messages", () => {
+  it("explains a known server-side code instead of calling the service unreachable", () => {
+    const error = new ApiError(503, "VERIFICATION_UNAVAILABLE", "x");
+
+    expect(toFormError(error, FIELDS, { VERIFICATION_UNAVAILABLE: "Try again soon." })).toMatchObject({
+      message: "Try again soon.",
     });
   });
 });

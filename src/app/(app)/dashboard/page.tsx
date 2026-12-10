@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
+import { KycStatusCard } from "@/components/kyc/kyc-status-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { requireUser } from "@/lib/auth/session";
+import { getKycStatus } from "@/lib/api/kyc";
+import { requireAccessToken, requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -20,6 +22,7 @@ export default async function DashboardPage() {
           </AlertDescription>
         </Alert>
       )}
+      {user.emailVerified && <KycStatusCard kyc={await getKycStatus({ accessToken: await requireAccessToken() })} />}
       <section aria-labelledby="salary-heading" className="rounded-xl border bg-card p-6">
         <h2 id="salary-heading" className="text-lg font-semibold">
           Your salary account

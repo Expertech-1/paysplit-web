@@ -9,11 +9,23 @@ import { ApiError } from "@/lib/api/http";
 import { ACCESS_TOKEN_COOKIE } from "@/lib/auth/cookies";
 
 /** Path of the route handler that clears a dead session and sends the user to sign in. */
-const SESSION_EXPIRED_PATH = "/session-expired";
+export const SESSION_EXPIRED_PATH = "/session-expired";
+
+/** The access token for server-side API calls, or null when signed out. */
+export async function getAccessToken(): Promise<string | null> {
+  return (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value ?? null;
+}
+
+/** For Server Actions: the access token, or a trip through sign-out to the login page. */
+export async function requireAccessToken(): Promise<string> {
+  const accessToken = await getAccessToken();
+  if (!accessToken) redirect(SESSION_EXPIRED_PATH);
+  return accessToken;
+}
 
 /** The signed-in user, or null when there is no valid session. Fetched once per request. */
 export const getCurrentUser = cache(async (): Promise<User | null> => {
-  const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+  const accessToken = await getAccessToken();
   if (!accessToken) return null;
 
   try {

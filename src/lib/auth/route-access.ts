@@ -8,7 +8,8 @@ export const HOME_PATH = "/dashboard";
 export const LOGIN_PATH = "/login";
 
 const GUEST_ONLY_PATHS = new Set(["/login", "/register"]);
-const PUBLIC_PATHS = new Set(["/session-expired"]);
+// Email links open these whether or not the browser is signed in.
+const PUBLIC_PATHS = new Set(["/session-expired", "/verify-email"]);
 
 /** Who may open a path. Anything not listed needs a signed-in user (deny by default). */
 export function routeAccess(pathname: string): RouteAccess {

@@ -36,6 +36,11 @@
   --secondary: #f2f4f7;
   --secondary-foreground: #171918;
   --destructive: #af4b4b; /* Interaction/Red/Base, 5.3:1 */
+  --destructive-surface: #f7eded; /* status chip background behind --destructive text */
+  /* Figma green #589e67 is 3.3:1; darkened to pass AA as text on its #eef5f0 chip. */
+  --success: #3d7a4b;
+  --success-surface: #eef5f0;
+  --info-surface: #eaf6fe; /* KYC stepper panel: light tint of --brand */
   --border: #e4e7ec; /* Gray/200: dividers and card edges */
   --input: #8a94a6; /* field outlines: Figma's #d0d5dd darkened to 3.1:1 */
   --ring: #0b72c0;
