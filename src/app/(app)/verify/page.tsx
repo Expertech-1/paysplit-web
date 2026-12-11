@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { KycWizard } from "@/components/kyc/kyc-wizard";
+import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { getKycStatus } from "@/lib/api/kyc";
 import { requireAccessToken, requireUser } from "@/lib/auth/session";
@@ -16,20 +16,7 @@ export default async function VerifyPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-medium">Complete KYC</h1>
-        <nav aria-label="Breadcrumb">
-          <ol className="flex gap-2 text-sm text-muted-foreground">
-            <li>
-              <Link href="/dashboard" className="text-primary hover:underline">
-                Dashboard
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page">Onboarding</li>
-          </ol>
-        </nav>
-      </div>
+      <PageHeader title="Complete KYC" crumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Onboarding" }]} />
       {user.emailVerified ? (
         <KycWizard
           initialKyc={await getKycStatus({ accessToken: await requireAccessToken() })}
