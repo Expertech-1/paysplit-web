@@ -55,3 +55,12 @@ function pickKnownFields<Field extends string>(
   if (known.length === 0) return undefined;
   return Object.fromEntries(known.map((field) => [field, apiFields[field]])) as Partial<Record<Field, string>>;
 }
+
+/** The same error with the API's field names (e.g. "targetMinor") renamed to the form's. */
+export function withFormFieldNames(error: unknown, names: Record<string, string>): unknown {
+  if (!(error instanceof ApiError) || !error.fields) return error;
+  const fields = Object.fromEntries(
+    Object.entries(error.fields).map(([field, message]) => [names[field] ?? field, message]),
+  );
+  return new ApiError(error.status, error.code, error.message, fields);
+}
