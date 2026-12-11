@@ -52,6 +52,16 @@ export async function listBanks({ accessToken }: Caller): Promise<Bank[]> {
   return parseOrThrow(bankListSchema, body, "bank list").banks;
 }
 
+/** The bank list, or null when the provider cannot be reached: pages still show saved data. */
+export async function listBanksIfAvailable(caller: Caller): Promise<Bank[] | null> {
+  try {
+    return await listBanks(caller);
+  } catch (error) {
+    console.error("Bank list could not be loaded", { error: error instanceof Error ? error.name : "unknown" });
+    return null;
+  }
+}
+
 export async function resolveAccount(
   account: { bankCode: string; accountNumber: string },
   caller: Caller,

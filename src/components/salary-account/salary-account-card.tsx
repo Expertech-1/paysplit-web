@@ -6,7 +6,7 @@ import type { SalaryAccount } from "@/lib/api/salary-account";
 import { formatDateTime } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 
-import { AccountNumberReveal } from "./account-number-reveal";
+import { AccountNumberReveal } from "@/components/account/account-number-reveal";
 import { HideableAmount } from "./hideable-amount";
 import { RefreshWhilePending } from "./refresh-while-pending";
 import { RequestAccountButton } from "./request-account-button";
