@@ -13,11 +13,12 @@ import { formatMoney, type Money } from "@/lib/format/money";
 
 /** FR-19: Run Now with a review of exactly what will move, or why it can't run yet. */
 export function RunNowButton({ preview }: { preview: SplitPreview }) {
-  // One key per review: a double click or a retry after a lost reply returns the same run.
+  // One key per review, made when it opens: a double click or a retry returns the same run.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const blocked = preview.blockedReason ? RUN_BLOCKED[preview.blockedReason] : null;
+  const movesNothing = preview.allocated?.amountMinor === "0";
 
-  if (blocked || !preview.available || !preview.allocated || !preview.remaining) {
+  if (blocked || movesNothing || !preview.available || !preview.allocated || !preview.remaining) {
     return (
       <div className="grid justify-items-start gap-2">
         <Button type="button" size="lg" disabled>
@@ -32,6 +33,15 @@ export function RunNowButton({ preview }: { preview: SplitPreview }) {
             </Link>
           </p>
         )}
+        {!blocked && movesNothing && preview.available && (
+          <p className="text-sm text-muted-foreground">
+            None of your active rules fits in the {formatMoney(preview.available)} not yet allocated, so a split would
+            move nothing.{" "}
+            <Link href="/rules" className="text-primary underline">
+              Review your split rules
+            </Link>
+          </p>
+        )}
       </div>
     );
   }
@@ -43,8 +53,8 @@ export function RunNowButton({ preview }: { preview: SplitPreview }) {
       confirmLabel="Run split"
       pendingLabel="Running…"
       cancelLabel="Cancel"
+      onOpen={() => setIdempotencyKey(crypto.randomUUID())}
       onConfirm={() => runSplitAction(idempotencyKey)}
-      onDone={() => setIdempotencyKey(crypto.randomUUID())}
       trigger={
         <Button type="button" size="lg">
           <Play aria-hidden="true" />
@@ -57,7 +67,15 @@ export function RunNowButton({ preview }: { preview: SplitPreview }) {
   );
 }
 
-function PreviewTable({ preview, allocated, remaining }: { preview: SplitPreview; allocated: Money; remaining: Money }) {
+function PreviewTable({
+  preview,
+  allocated,
+  remaining,
+}: {
+  preview: SplitPreview;
+  allocated: Money;
+  remaining: Money;
+}) {
   return (
     <div className="max-h-80 overflow-y-auto rounded-xl border">
       <table className="w-full text-left text-sm">
@@ -84,7 +102,9 @@ function PreviewTable({ preview, allocated, remaining }: { preview: SplitPreview
               </th>
               <td className="px-3 py-2 text-right tabular-nums">
                 {allocation.outcome === "skip" ? (
-                  <s aria-label={`Skipped, ${formatMoney(allocation.requested)}`}>{formatMoney(allocation.requested)}</s>
+                  <s aria-label={`Skipped, ${formatMoney(allocation.requested)}`}>
+                    {formatMoney(allocation.requested)}
+                  </s>
                 ) : (
                   formatMoney(allocation.requested)
                 )}

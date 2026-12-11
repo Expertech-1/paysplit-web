@@ -6,4 +6,5 @@ export const WALLET_ERROR_MESSAGES: Record<string, string> = {
   KYC_REQUIRED: "Verify your identity before moving money. Go to Verify identity to continue.",
   SALARY_ACCOUNT_REQUIRED: "Get your salary account on the dashboard before moving money out of a wallet.",
   NOT_FOUND: "This wallet no longer exists. Refresh the page.",
+  CONFLICT: "That move was already made with another amount. Close this window and start a new move.",
 };

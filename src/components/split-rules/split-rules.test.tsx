@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSplitRuleAction, setSplitRuleActiveAction } from "@/features/split-rules/actions";
+import { createSplitRuleAction, setSplitRuleActiveAction, updateSplitRuleAction } from "@/features/split-rules/actions";
 import type { SplitRule } from "@/lib/api/split-rules";
 
 import { SplitRulesPanel } from "./split-rules-panel";
@@ -51,7 +51,9 @@ describe("SplitRulesPanel", () => {
     render(<SplitRulesPanel rules={[]} destinations={destinations} />);
 
     await user.click(screen.getByRole("button", { name: "Create rule" }));
-    const dialog = await screen.findByRole("dialog", { name: "Create split rule" });
+    const dialog = await screen.findByRole("dialog", {
+      name: "Create split rule",
+    });
     await user.type(within(dialog).getByLabelText("Rule name"), "Upkeep");
     await user.selectOptions(within(dialog).getByLabelText("Destination"), "beneficiary:b1");
     await user.selectOptions(within(dialog).getByLabelText("Allocation method"), "fixed");
@@ -88,7 +90,9 @@ describe("SplitRulesPanel", () => {
     render(<SplitRulesPanel rules={[savings]} destinations={destinations} />);
 
     await user.click(screen.getByRole("button", { name: "Review and activate Save 20%" }));
-    const dialog = await screen.findByRole("dialog", { name: "Review and activate" });
+    const dialog = await screen.findByRole("dialog", {
+      name: "Review and activate",
+    });
     expect(within(dialog).getByText("20% of salary")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Activate rule" }));
 
@@ -106,5 +110,33 @@ describe("SplitRulesPanel", () => {
 
     expect(screen.getByText("Waiting on identity verification.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Verify identity" })).toHaveAttribute("href", "/verify");
+  });
+
+  it("opens the edit form with the rule's current values after a save", async () => {
+    vi.mocked(updateSplitRuleAction).mockResolvedValue({ status: "success" });
+    const user = userEvent.setup();
+    const { rerender } = render(<SplitRulesPanel rules={[savings]} destinations={destinations} />);
+
+    await user.click(screen.getByRole("button", { name: "Edit Save 20%" }));
+    let dialog = await screen.findByRole("dialog");
+    const value = within(dialog).getByLabelText("Percentage");
+    await user.clear(value);
+    await user.type(value, "30");
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    rerender(
+      <SplitRulesPanel
+        rules={[
+          {
+            ...savings,
+            allocation: { method: "percentage", basisPoints: 3000 },
+          },
+        ]}
+        destinations={destinations}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Edit Save 20%" }));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Percentage")).toHaveValue("30");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/form/form-alert";
@@ -23,10 +24,13 @@ type ConfirmDialogProps = {
   pendingLabel: string;
   cancelLabel: string;
   destructive?: boolean;
+  /** Keeps the confirm button off when the action cannot succeed; the description says why. */
+  confirmDisabled?: boolean;
   trigger: React.ReactNode;
+  onOpen?: () => void;
   /** A Server Action; its error message is shown in the dialog. */
   onConfirm: () => Promise<FormResult<never>>;
-  onDone: () => void;
+  onDone?: () => void;
   children?: React.ReactNode;
 };
 
@@ -38,7 +42,9 @@ export function ConfirmDialog({
   pendingLabel,
   cancelLabel,
   destructive = false,
+  confirmDisabled = false,
   trigger,
+  onOpen,
   onConfirm,
   onDone,
   children,
@@ -50,13 +56,21 @@ export function ConfirmDialog({
   function confirm() {
     setError(undefined);
     startTransition(async () => {
-      const result = await onConfirm();
+      let result: FormResult<never>;
+      try {
+        result = await onConfirm();
+      } catch (error) {
+        unstable_rethrow(error); // A redirect from the action (e.g. to the new split) is navigation.
+        // The request never got an answer (offline, or the server failed): let the user retry.
+        setError("We couldn't reach PaySplit. Check your connection, then try again.");
+        return;
+      }
       if (result.status === "error") {
         setError(result.message ?? "That didn't work. Try again.");
         return;
       }
       setOpen(false);
-      onDone();
+      onDone?.();
     });
   }
 
@@ -64,6 +78,7 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (next) onOpen?.();
         setOpen(next);
         if (!next) setError(undefined);
       }}
@@ -87,7 +102,7 @@ export function ConfirmDialog({
             variant={destructive ? "destructive" : "default"}
             size="lg"
             onClick={confirm}
-            disabled={isPending}
+            disabled={isPending || confirmDisabled}
           >
             {isPending ? pendingLabel : confirmLabel}
           </Button>

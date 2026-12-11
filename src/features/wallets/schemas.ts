@@ -34,8 +34,13 @@ export type WalletValues = z.infer<typeof walletSchema>;
 export type WalletField = keyof WalletValues;
 export const WALLET_FIELDS: readonly WalletField[] = ["name", "category", "target"];
 
-export const withdrawalSchema = z.object({
+export const withdrawalFormSchema = z.object({
   amount: positiveNaira("Enter an amount in naira, e.g. 5000."),
+});
+
+export type WithdrawalFormValues = z.infer<typeof withdrawalFormSchema>;
+
+export const withdrawalSchema = withdrawalFormSchema.extend({
   idempotencyKey: z.uuid(),
 });
 

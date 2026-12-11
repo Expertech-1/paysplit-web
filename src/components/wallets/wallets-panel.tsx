@@ -127,6 +127,7 @@ function WalletCard({ wallet, announce }: { wallet: Wallet; announce: (message: 
             pendingLabel="Removing…"
             cancelLabel="Keep wallet"
             destructive
+            confirmDisabled={hasMoney}
             onConfirm={() => deleteWalletAction(wallet.id)}
             onDone={announce("Wallet removed.")}
             trigger={
@@ -157,6 +158,8 @@ function TargetProgress({
   name: string;
 }) {
   const percent = Math.floor(progressBps / 100);
+  // The bar stops at 100%; the text still says how far past the target the wallet is.
+  const filled = Math.min(percent, 100);
   return (
     <div className="grid gap-1">
       <div className="flex justify-between text-sm">
@@ -168,10 +171,11 @@ function TargetProgress({
         aria-label={`${name} progress towards target`}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={percent}
+        aria-valuenow={filled}
+        aria-valuetext={`${String(percent)}%`}
         className="h-2 overflow-hidden rounded-full bg-secondary"
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${String(percent)}%` }} />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${String(filled)}%` }} />
       </div>
     </div>
   );

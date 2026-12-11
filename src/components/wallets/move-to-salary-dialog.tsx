@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { withdrawFromWalletAction } from "@/features/wallets/actions";
-import { withdrawalSchema, type WithdrawalValues } from "@/features/wallets/schemas";
+import { withdrawalFormSchema, type WithdrawalFormValues, type WithdrawalValues } from "@/features/wallets/schemas";
 import type { Money } from "@/lib/format/money";
 import { formatMoney } from "@/lib/format/money";
 
@@ -30,22 +30,29 @@ type MoveToSalaryDialogProps = {
 
 /**
  * FR-11: moves money from a wallet back to the salary account, after the user confirms source,
- * destination and amount. A fresh key per opening makes a double submit move money once.
+ * destination and amount. One key per opening and amount: a double submit or a retry moves
+ * money once, and a corrected amount is a new move.
  */
 export function MoveToSalaryDialog({ wallet, trigger, onMoved }: MoveToSalaryDialogProps) {
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string>();
-  const form = useForm<WithdrawalValues>({ resolver: zodResolver(withdrawalSchema) });
+  const form = useForm<WithdrawalFormValues>({
+    resolver: zodResolver(withdrawalFormSchema),
+  });
   const { errors, isSubmitting } = form.formState;
+  const [attempt, setAttempt] = useState<WithdrawalValues | null>(null);
 
   function start() {
-    form.reset({ amount: "", idempotencyKey: crypto.randomUUID() });
+    form.reset({ amount: "" });
+    setAttempt(null);
     setFormError(undefined);
   }
 
-  async function onSubmit(values: WithdrawalValues) {
+  async function onSubmit({ amount }: WithdrawalFormValues) {
     setFormError(undefined);
-    const result = await withdrawFromWalletAction(wallet.id, values);
+    const current = attempt?.amount === amount ? attempt : { amount, idempotencyKey: crypto.randomUUID() };
+    setAttempt(current);
+    const result = await withdrawFromWalletAction(wallet.id, current);
     if (result.status === "success") {
       setOpen(false);
       onMoved();

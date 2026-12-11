@@ -89,7 +89,13 @@ describe("RunNowButton", () => {
   it("is locked with the reason and next step when nothing can be split", () => {
     render(
       <RunNowButton
-        preview={{ available: null, blockedReason: "no_active_rules", allocations: [], allocated: null, remaining: null }}
+        preview={{
+          available: null,
+          blockedReason: "no_active_rules",
+          allocations: [],
+          allocated: null,
+          remaining: null,
+        }}
       />,
     );
 
@@ -99,12 +105,17 @@ describe("RunNowButton", () => {
   });
 
   it("reviews what will move, then runs with one key across retries", async () => {
-    vi.mocked(runSplitAction).mockResolvedValue({ status: "error", message: "Wait 15 minutes, then try again." });
+    vi.mocked(runSplitAction).mockResolvedValue({
+      status: "error",
+      message: "Wait 15 minutes, then try again.",
+    });
     const user = userEvent.setup();
     render(<RunNowButton preview={ready} />);
 
     await user.click(screen.getByRole("button", { name: "Run split now" }));
-    const dialog = await screen.findByRole("dialog", { name: "Review and run split" });
+    const dialog = await screen.findByRole("dialog", {
+      name: "Review and run split",
+    });
     const save = within(dialog).getByRole("row", { name: /Save 20%/ });
     expect(within(save).getByText("₦100,000.00")).toBeInTheDocument();
     expect(within(dialog).getByText(/Skipped: Not enough left/)).toBeInTheDocument();
@@ -117,6 +128,47 @@ describe("RunNowButton", () => {
     const [[first], [second]] = vi.mocked(runSplitAction).mock.calls as [[string], [string]];
     expect(first).toMatch(/^[0-9a-f-]{36}$/);
     expect(second).toBe(first);
+  });
+
+  it("is locked when no active rule fits in what is available", () => {
+    render(
+      <RunNowButton
+        preview={{
+          ...ready,
+          allocations: ready.allocations.map((allocation) => ({
+            ...allocation,
+            outcome: "skip" as const,
+          })),
+          allocated: naira("0"),
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Run split now" })).toBeDisabled();
+    expect(screen.getByText(/None of your active rules fits/)).toBeInTheDocument();
+  });
+
+  it("uses a new key for each review", async () => {
+    vi.mocked(runSplitAction).mockResolvedValue({
+      status: "error",
+      message: "Wait 15 minutes, then try again.",
+    });
+    const user = userEvent.setup();
+    render(<RunNowButton preview={ready} />);
+
+    await user.click(screen.getByRole("button", { name: "Run split now" }));
+    let dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Run split" }));
+    await within(dialog).findByText("Wait 15 minutes, then try again.");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    await user.click(screen.getByRole("button", { name: "Run split now" }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Run split" }));
+    expect(await within(dialog).findByText("Wait 15 minutes, then try again.")).toBeInTheDocument();
+
+    const [[first], [second]] = vi.mocked(runSplitAction).mock.calls as [[string], [string]];
+    expect(second).not.toBe(first);
   });
 });
 

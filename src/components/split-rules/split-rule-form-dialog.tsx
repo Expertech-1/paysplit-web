@@ -32,7 +32,13 @@ type SplitRuleFormDialogProps = {
   onSaved: () => void;
 };
 
-const EMPTY: SplitRuleValues = { name: "", destination: "", method: "percentage", value: "", priority: "1" };
+const EMPTY: SplitRuleValues = {
+  name: "",
+  destination: "",
+  method: "percentage",
+  value: "",
+  priority: "1",
+};
 const METHOD_OPTIONS = [
   { value: "percentage", label: "Percentage of salary" },
   { value: "fixed", label: "Fixed amount" },
@@ -47,7 +53,10 @@ export function SplitRuleFormDialog({ destinations, existing, trigger, onSaved }
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string>();
   const initial = existing?.values ?? EMPTY;
-  const form = useForm<SplitRuleValues>({ resolver: zodResolver(splitRuleSchema), defaultValues: initial });
+  const form = useForm<SplitRuleValues>({
+    resolver: zodResolver(splitRuleSchema),
+    defaultValues: initial,
+  });
   const { errors, isSubmitting } = form.formState;
   const method = useWatch({ control: form.control, name: "method" });
 
@@ -63,7 +72,6 @@ export function SplitRuleFormDialog({ destinations, existing, trigger, onSaved }
       : await createSplitRuleAction(values);
     if (result.status === "success") {
       setOpen(false);
-      reset();
       onSaved();
       return;
     }
@@ -75,8 +83,9 @@ export function SplitRuleFormDialog({ destinations, existing, trigger, onSaved }
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        // Opening starts from the current values: a save since the last opening changed them.
+        if (next) reset();
         setOpen(next);
-        if (!next) reset();
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>

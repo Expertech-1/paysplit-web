@@ -36,7 +36,10 @@ export function WalletFormDialog({ existing, trigger, onSaved }: WalletFormDialo
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string>();
   const initial = existing?.values ?? EMPTY;
-  const form = useForm<WalletValues>({ resolver: zodResolver(walletSchema), defaultValues: initial });
+  const form = useForm<WalletValues>({
+    resolver: zodResolver(walletSchema),
+    defaultValues: initial,
+  });
   const { errors, isSubmitting } = form.formState;
 
   function reset() {
@@ -51,7 +54,6 @@ export function WalletFormDialog({ existing, trigger, onSaved }: WalletFormDialo
       : await createWalletAction(values);
     if (result.status === "success") {
       setOpen(false);
-      reset();
       onSaved();
       return;
     }
@@ -63,8 +65,9 @@ export function WalletFormDialog({ existing, trigger, onSaved }: WalletFormDialo
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        // Opening starts from the current values: a save since the last opening changed them.
+        if (next) reset();
         setOpen(next);
-        if (!next) reset();
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>

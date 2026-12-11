@@ -48,10 +48,11 @@ describe("WalletsPanel", () => {
 
     const card = screen.getByRole("article", { name: "Rent" });
     expect(within(card).getAllByText("₦25,000.00").length).toBeGreaterThan(0);
-    expect(within(card).getByRole("progressbar", { name: "Rent progress towards target" })).toHaveAttribute(
-      "aria-valuenow",
-      "25",
-    );
+    expect(
+      within(card).getByRole("progressbar", {
+        name: "Rent progress towards target",
+      }),
+    ).toHaveAttribute("aria-valuenow", "25");
   });
 
   it("creates a wallet with its target converted to kobo by the action", async () => {
@@ -66,7 +67,11 @@ describe("WalletsPanel", () => {
     await user.type(within(dialog).getByLabelText("Target amount in naira (optional)"), "150000");
     await user.click(within(dialog).getByRole("button", { name: /create|save/i }));
 
-    expect(createWalletAction).toHaveBeenCalledWith({ name: "School fees", category: "education", target: "150000" });
+    expect(createWalletAction).toHaveBeenCalledWith({
+      name: "School fees",
+      category: "education",
+      target: "150000",
+    });
     expect(await screen.findByText("Wallet created.")).toBeInTheDocument();
   });
 
@@ -88,5 +93,48 @@ describe("WalletsPanel", () => {
     const [first, second] = vi.mocked(withdrawFromWalletAction).mock.calls;
     expect(first?.[1].amount).toBe("5000");
     expect(second?.[1].idempotencyKey).toBe(first?.[1].idempotencyKey);
+  });
+
+  it("makes a new key when the user corrects the amount", async () => {
+    vi.mocked(withdrawFromWalletAction).mockResolvedValue({
+      status: "error",
+      message: "Too much.",
+    });
+    const user = userEvent.setup();
+    render(<WalletsPanel list={list([rent])} />);
+
+    await user.click(screen.getByRole("button", { name: "Move money out of Rent" }));
+    const dialog = await screen.findByRole("dialog");
+    const amount = within(dialog).getByLabelText("Amount in naira");
+    await user.type(amount, "60000");
+    await user.click(within(dialog).getByRole("button", { name: "Move money" }));
+    await within(dialog).findByText("Too much.");
+    await user.clear(amount);
+    await user.type(amount, "4000");
+    await user.click(within(dialog).getByRole("button", { name: "Move money" }));
+
+    const [first, second] = vi.mocked(withdrawFromWalletAction).mock.calls;
+    expect(second?.[1].amount).toBe("4000");
+    expect(second?.[1].idempotencyKey).not.toBe(first?.[1].idempotencyKey);
+  });
+
+  it("keeps Remove off while the wallet holds money", async () => {
+    const user = userEvent.setup();
+    render(<WalletsPanel list={list([rent])} />);
+
+    await user.click(screen.getByRole("button", { name: "Remove Rent" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/still holds money/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Remove" })).toBeDisabled();
+  });
+
+  it("caps the progress bar at the target", () => {
+    render(<WalletsPanel list={list([{ ...rent, targetProgressBps: 14000 }])} />);
+
+    const bar = screen.getByRole("progressbar", {
+      name: "Rent progress towards target",
+    });
+    expect(bar).toHaveAttribute("aria-valuenow", "100");
+    expect(bar).toHaveAttribute("aria-valuetext", "140%");
   });
 });
