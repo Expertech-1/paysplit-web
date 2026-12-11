@@ -2,18 +2,21 @@ import "server-only";
 
 import { z } from "zod";
 
-import { apiRequest, ApiUnavailableError, type ClientContext } from "@/lib/api/http";
+import { apiRequest, type ClientContext } from "@/lib/api/http";
+import { parseOrThrow } from "@/lib/api/parse";
+import type { components } from "@/lib/api/schema";
 
-// Runtime checks on what the API returns. Replace with the generated OpenAPI
-// client (`pnpm api:types`) once paysplit-api publishes its spec.
-const userSchema = z.object({
+// Runtime checks on what the API returns, typed against the generated spec so they cannot drift.
+export const userSchema = z.object({
   id: z.string(),
   firstName: z.string(),
   lastName: z.string(),
   email: z.string(),
   role: z.enum(["user", "admin"]),
   emailVerified: z.boolean(),
-});
+  country: z.enum(["NG"]).nullable(),
+  phoneNumber: z.string().nullable(),
+}) satisfies z.ZodType<components["schemas"]["User"]>;
 
 const sessionTokensSchema = z.object({
   accessToken: z.string().min(1),
@@ -47,15 +50,15 @@ export async function logout(refreshToken: string): Promise<void> {
   await apiRequest({ method: "POST", path: "/v1/auth/logout", body: { refreshToken } });
 }
 
+export async function verifyEmail(token: string, client: ClientContext): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/verify-email", body: { token }, client });
+}
+
+export async function resendVerification(email: string, client: ClientContext): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/resend-verification", body: { email }, client });
+}
+
 export async function getMe(accessToken: string): Promise<User> {
   const body = await apiRequest({ method: "GET", path: "/v1/me", accessToken });
   return parseOrThrow(userSchema, body, "me");
-}
-
-function parseOrThrow<T>(schema: z.ZodType<T>, body: unknown, operation: string): T {
-  const result = schema.safeParse(body);
-  if (!result.success) {
-    throw new ApiUnavailableError(`Unexpected ${operation} response from the API`, { cause: result.error });
-  }
-  return result.data;
 }

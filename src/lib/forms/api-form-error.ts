@@ -14,17 +14,36 @@ const MESSAGES: Record<string, string> = {
   VALIDATION_ERROR: "Some details need fixing. Check the highlighted fields.",
 };
 
-/** Turns any error from an auth API call into a message the form can show. */
-export function toFormError<Field extends string>(error: unknown, fields: readonly Field[]): FormResult<Field> {
-  if (!(error instanceof ApiError) || error.status >= 500) {
-    console.error("Auth request failed", { error: error instanceof Error ? error.name : "unknown" });
+/**
+ * Turns any error from an API call into a message the form can show. `messages` adds or
+ * overrides the text for API error codes the form knows about.
+ */
+export function toFormError<Field extends string>(
+  error: unknown,
+  fields: readonly Field[],
+  messages: Record<string, string> = {},
+): FormResult<Field> {
+  if (!(error instanceof ApiError) || (error.status >= 500 && !(error.code in messages))) {
+    console.error("API request failed", { error: error instanceof Error ? error.name : "unknown" });
     return { status: "error", message: UNAVAILABLE };
   }
   return {
     status: "error",
-    message: MESSAGES[error.code] ?? UNEXPECTED,
+    message: messages[error.code] ?? MESSAGES[error.code] ?? UNEXPECTED,
     fieldErrors: pickKnownFields(error.fields, fields),
   };
+}
+
+/** A failed client-side parse of a Server Action's input, as a form result. */
+export function validationError<Field extends string>(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+): FormResult<Field> {
+  const fieldErrors: Partial<Record<Field, string>> = {};
+  for (const issue of issues) {
+    const field = issue.path[0] as Field;
+    fieldErrors[field] ??= issue.message;
+  }
+  return { status: "error", fieldErrors };
 }
 
 function pickKnownFields<Field extends string>(

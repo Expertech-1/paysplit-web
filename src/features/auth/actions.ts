@@ -5,14 +5,22 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { login, logout, register } from "@/lib/api/auth";
+import { login, logout, register, resendVerification, verifyEmail } from "@/lib/api/auth";
 import { readClientContext } from "@/lib/api/client-context";
 import { clearSessionCookies, REFRESH_TOKEN_COOKIE, writeSessionCookies } from "@/lib/auth/cookies";
 import { LOGIN_PATH, safeNextPath } from "@/lib/auth/route-access";
 
-import { toFormError } from "./api-error-message";
-import type { FormResult } from "./form-result";
-import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from "./schemas";
+import { toFormError, validationError } from "@/lib/forms/api-form-error";
+import type { FormResult } from "@/lib/forms/form-result";
+import {
+  emailOnlySchema,
+  loginSchema,
+  registerSchema,
+  verifyEmailTokenSchema,
+  type EmailOnlyInput,
+  type LoginInput,
+  type RegisterInput,
+} from "./schemas";
 
 type LoginField = keyof LoginInput;
 type RegisterField = keyof RegisterInput;
@@ -46,6 +54,32 @@ export async function registerAction(input: RegisterInput): Promise<FormResult<R
   }
 }
 
+const VERIFY_EMAIL_MESSAGES = {
+  INVALID_TOKEN: "This link is invalid, expired or already used. Ask for a new one below.",
+};
+
+export async function verifyEmailAction(token: string): Promise<FormResult<never>> {
+  const parsed = verifyEmailTokenSchema.safeParse(token);
+  if (!parsed.success) return { status: "error", message: VERIFY_EMAIL_MESSAGES.INVALID_TOKEN };
+  try {
+    await verifyEmail(parsed.data, readClientContext(await headers()));
+    return { status: "success" };
+  } catch (error) {
+    return toFormError(error, [], VERIFY_EMAIL_MESSAGES);
+  }
+}
+
+export async function resendVerificationAction(input: EmailOnlyInput): Promise<FormResult<"email">> {
+  const parsed = emailOnlySchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error.issues);
+  try {
+    await resendVerification(parsed.data.email, readClientContext(await headers()));
+    return { status: "success" };
+  } catch (error) {
+    return toFormError(error, ["email"]);
+  }
+}
+
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
@@ -60,15 +94,4 @@ export async function logoutAction(): Promise<void> {
     }
   }
   redirect(LOGIN_PATH);
-}
-
-function validationError<Field extends string>(
-  issues: readonly { path: readonly PropertyKey[]; message: string }[],
-): FormResult<Field> {
-  const fieldErrors: Partial<Record<Field, string>> = {};
-  for (const issue of issues) {
-    const field = issue.path[0] as Field;
-    fieldErrors[field] ??= issue.message;
-  }
-  return { status: "error", fieldErrors };
 }

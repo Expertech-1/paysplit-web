@@ -40,3 +40,9 @@ export type LoginInput = z.input<typeof loginSchema>;
 export type LoginValues = z.output<typeof loginSchema>;
 export type RegisterInput = z.input<typeof registerSchema>;
 export type RegisterValues = z.output<typeof registerSchema>;
+
+export const emailOnlySchema = z.object({ email });
+export type EmailOnlyInput = z.input<typeof emailOnlySchema>;
+
+/** The token from an emailed verification link. */
+export const verifyEmailTokenSchema = z.string().min(1).max(256);

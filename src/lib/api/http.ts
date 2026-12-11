@@ -42,19 +42,29 @@ export type ClientContext = {
 };
 
 type ApiRequest = {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PUT";
   path: `/${string}`;
   body?: unknown;
   accessToken?: string;
   client?: ClientContext;
+  /** For calls that wait on a slow provider; most calls keep the default. */
+  timeoutMs?: number;
 };
 
 /**
  * Calls paysplit-api from the Next.js server and returns the parsed JSON body
  * (`undefined` for 204). Callers validate the body with a Zod schema.
  */
-export async function apiRequest({ method, path, body, accessToken, client }: ApiRequest): Promise<unknown> {
-  const response = await send(method, path, body, buildHeaders(body, accessToken, client, getServerEnv().PROXY_SHARED_SECRET));
+export async function apiRequest({
+  method,
+  path,
+  body,
+  accessToken,
+  client,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+}: ApiRequest): Promise<unknown> {
+  const headers = buildHeaders(body, accessToken, client, getServerEnv().PROXY_SHARED_SECRET);
+  const response = await send(method, path, body, headers, timeoutMs);
   const payload = await readJson(response);
 
   if (response.ok) return payload;
@@ -74,14 +84,20 @@ function buildHeaders(body: unknown, accessToken?: string, client?: ClientContex
   return headers;
 }
 
-async function send(method: string, path: string, body: unknown, headers: Headers): Promise<Response> {
+async function send(
+  method: string,
+  path: string,
+  body: unknown,
+  headers: Headers,
+  timeoutMs: number,
+): Promise<Response> {
   try {
     return await fetch(`${getServerEnv().API_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     throw new ApiUnavailableError(`${method} ${path} failed before a response`, { cause: error });

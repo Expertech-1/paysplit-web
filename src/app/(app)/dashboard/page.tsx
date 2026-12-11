@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { KycStatusSection } from "@/components/kyc/kyc-status-section";
+import { LoadingState } from "@/components/states/loading-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { requireUser } from "@/lib/auth/session";
 
@@ -19,6 +22,11 @@ export default async function DashboardPage() {
             that.
           </AlertDescription>
         </Alert>
+      )}
+      {user.emailVerified && (
+        <Suspense fallback={<LoadingState label="Loading your verification status…" />}>
+          <KycStatusSection />
+        </Suspense>
       )}
       <section aria-labelledby="salary-heading" className="rounded-xl border bg-card p-6">
         <h2 id="salary-heading" className="text-lg font-semibold">
