@@ -48,6 +48,7 @@ type Lookup =
 const EMPTY: BeneficiaryValues = { name: "", category: "family", bankCode: "", accountNumber: "", narration: "" };
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label }));
 const lookupKey = (bankCode: string, accountNumber: string) => `${bankCode}:${accountNumber}`;
+const LOOKUP_FAILED_MESSAGE = "We couldn't check this account. Check your connection, then change a digit back to try again.";
 
 /**
  * FR-12: add or edit a beneficiary. The account is looked up with the bank as soon as a bank and
@@ -86,21 +87,33 @@ export function BeneficiaryFormDialog({ banks, existing, trigger, onSaved }: Ben
 
     setLookup({ status: "checking", key });
     form.clearErrors("accountNumber");
-    void lookUpAccountAction({ bankCode, accountNumber: number }).then((result) => {
-      // The bank or number changed while we waited: this answer is for details no longer on screen.
-      const current = form.getValues();
-      if (lookupKey(current.bankCode, current.accountNumber.trim()) !== key) return;
-      if (result.status === "success") {
-        setLookup({ status: "found", accountName: result.accountName, key });
-        if (!form.getValues("name").trim()) form.setValue("name", result.accountName, { shouldValidate: true });
-        return;
-      }
-      setLookup({ status: "failed" });
-      form.setError("accountNumber", {
-        type: "server",
-        message: result.fieldErrors?.accountNumber ?? result.fieldErrors?.bankCode ?? result.message,
-      });
-    });
+    void lookUpAccountAction({ bankCode, accountNumber: number }).then(
+      (result) => {
+        if (!stillOnScreen(key)) return;
+        if (result.status === "success") {
+          setLookup({ status: "found", accountName: result.accountName, key });
+          if (!form.getValues("name").trim()) form.setValue("name", result.accountName, { shouldValidate: true });
+          return;
+        }
+        showLookupFailure(
+          result.fieldErrors?.accountNumber ?? result.fieldErrors?.bankCode ?? result.message ?? LOOKUP_FAILED_MESSAGE,
+        );
+      },
+      () => {
+        if (stillOnScreen(key)) showLookupFailure(LOOKUP_FAILED_MESSAGE);
+      },
+    );
+  }
+
+  /** False when the bank or number changed while we waited: the answer is for details no longer on screen. */
+  function stillOnScreen(key: string) {
+    const current = form.getValues();
+    return lookupKey(current.bankCode, current.accountNumber.trim()) === key;
+  }
+
+  function showLookupFailure(message: string) {
+    setLookup({ status: "failed" });
+    form.setError("accountNumber", { type: "server", message });
   }
 
   function reset() {

@@ -124,6 +124,22 @@ describe("BeneficiariesPanel", () => {
     expect(within(dialog).getByText(/confirm the account holder first/)).toBeInTheDocument();
   });
 
+  it("recovers when the lookup request itself fails", async () => {
+    vi.mocked(lookUpAccountAction)
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce({ status: "success", accountName: "MAMA ADA OKAFOR" });
+    const { user, dialog } = await openAddDialog();
+    const accountNumber = within(dialog).getByLabelText("Account number (10 digits)");
+
+    await user.selectOptions(within(dialog).getByLabelText("Bank name"), "058");
+    await user.type(accountNumber, "0123456789");
+    expect(await within(dialog).findByText(/couldn't check this account/)).toBeInTheDocument();
+
+    await user.type(accountNumber, "{Backspace}9");
+    expect(await within(dialog).findByText("MAMA ADA OKAFOR")).toBeInTheDocument();
+    expect(lookUpAccountAction).toHaveBeenCalledTimes(2);
+  });
+
   it("shows the server's answer when saving fails", async () => {
     vi.mocked(lookUpAccountAction).mockResolvedValue({ status: "success", accountName: "MAMA ADA OKAFOR" });
     vi.mocked(createBeneficiaryAction).mockResolvedValue({
