@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { KycStatusSection } from "@/components/kyc/kyc-status-section";
+import { SalaryAccountSection } from "@/components/salary-account/salary-account-section";
 import { LoadingState } from "@/components/states/loading-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { requireUser } from "@/lib/auth/session";
@@ -28,14 +29,11 @@ export default async function DashboardPage() {
           <KycStatusSection />
         </Suspense>
       )}
-      <section aria-labelledby="salary-heading" className="rounded-xl border bg-card p-6">
-        <h2 id="salary-heading" className="text-lg font-semibold">
-          Your salary account
-        </h2>
-        <p className="mt-2 text-muted-foreground">
-          No salary received yet. Your account details, wallets and splits will appear here once setup is complete.
-        </p>
-      </section>
+      {user.emailVerified && (
+        <Suspense fallback={<LoadingState label="Loading your salary account…" />}>
+          <SalaryAccountSection />
+        </Suspense>
+      )}
     </div>
   );
 }
