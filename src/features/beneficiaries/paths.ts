@@ -1,4 +1,4 @@
-/** Where beneficiaries live; wallets will join them here. */
+/** Where wallets and beneficiaries live. */
 export const DESTINATIONS_PATH = "/destinations";
 
 export function beneficiaryPath(id: string): `/destinations/beneficiaries/${string}` {

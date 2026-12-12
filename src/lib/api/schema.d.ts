@@ -1608,6 +1608,1100 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The user's wallets with balances, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The wallets and their total balance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WalletList"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a wallet
+         * @description Needs a verified email and a country (409 PROFILE_INCOMPLETE); KYC is not required (FR-06). Starts at a zero balance.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateWalletRequest"];
+                };
+            };
+            responses: {
+                /** @description The new wallet */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Wallet"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/wallets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One wallet */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The wallet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Wallet"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Remove an empty wallet and its split rule
+         * @description 409 WALLET_NOT_EMPTY while it holds money. Its history is kept.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change a wallet
+         * @description Send only the fields that change; targetMinor null removes the target.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateWalletRequest"];
+                };
+            };
+            responses: {
+                /** @description The updated wallet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Wallet"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/wallets/{id}/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move money from the wallet back to the salary account (FR-11)
+         * @description KYC approved only (403 KYC_REQUIRED); 409 SALARY_ACCOUNT_REQUIRED without a salary account; 400 when the amount is above the balance. Repeating an idempotencyKey moves nothing more; reusing it with another amount is 409 CONFLICT.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WithdrawFromWalletRequest"];
+                };
+            };
+            responses: {
+                /** @description The wallet after the move */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Wallet"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/split-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The user's split rules in execution order */
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["SplitRuleStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The rules */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRuleList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Save a split rule as a draft
+         * @description One rule per wallet or beneficiary (409 SPLIT_RULE_EXISTS). Needs a verified email and a country, not KYC; a draft never moves money. Activate it to use it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateSplitRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description The draft rule */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRule"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/split-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One split rule */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRule"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Remove a split rule (its execution history is kept) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change a split rule
+         * @description Name, allocation or priority; the destination is fixed. Status is unchanged.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSplitRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description The updated rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRule"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/split-rules/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate a draft or resume a paused rule
+         * @description KYC approved only (403 KYC_REQUIRED, FR-06). Safe to repeat.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The active rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRule"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/split-rules/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause an active rule
+         * @description Future splits skip it. 409 for a draft. Safe to repeat.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The paused rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitRule"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/splits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Split history, newest first (FR-20) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The splits with their totals */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitExecutionList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/splits/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What Run Now would do now (FR-18 review step)
+         * @description Moves no money. blockedReason says why Run Now cannot run; the run checks again when confirmed.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The expected allocations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitPreview"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/splits/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Now: split the unallocated salary
+         * @description KYC approved only (403 KYC_REQUIRED). 409 SALARY_ACCOUNT_REQUIRED, NO_ACTIVE_RULES or NOTHING_TO_SPLIT. 201 for a new run; 200 with the same run when the idempotencyKey was used before. Wallet allocations complete at once; beneficiary transfers stay pending until the bank confirms.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RunSplitRequest"];
+                };
+            };
+            responses: {
+                /** @description The run this key already made */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitExecution"];
+                    };
+                };
+                /** @description The new run */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitExecution"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/splits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One split with its breakdown per rule */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The split */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SplitExecution"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1677,6 +2771,64 @@ export interface components {
             bankCode?: string;
             accountNumber?: string;
             narration?: string | null;
+        };
+        CreateWalletRequest: {
+            name: string;
+            category: components["schemas"]["WalletCategory"];
+            targetMinor?: string | null;
+        };
+        /** @enum {string} */
+        WalletCategory: "savings" | "emergency" | "rent" | "education" | "travel" | "business" | "other";
+        UpdateWalletRequest: {
+            name?: string;
+            category?: components["schemas"]["WalletCategory"];
+            targetMinor?: string | null;
+        };
+        WithdrawFromWalletRequest: {
+            /** @description Integer minor units (kobo) as a string. */
+            amountMinor: string;
+            /**
+             * Format: uuid
+             * @description A UUID made once per withdrawal; repeating it never moves money twice.
+             */
+            idempotencyKey: string;
+        };
+        /** @enum {string} */
+        SplitRuleStatus: "draft" | "active" | "paused";
+        CreateSplitRuleRequest: {
+            name: string;
+            destinationType: components["schemas"]["SplitDestinationType"];
+            /** Format: uuid */
+            destinationId: string;
+            allocation: components["schemas"]["SplitAllocationInput"];
+            /** @description 1 runs first, 10 last; ties run in the order the rules were created. */
+            priority: number;
+        };
+        /** @enum {string} */
+        SplitDestinationType: "wallet" | "beneficiary";
+        SplitAllocationInput: {
+            /** @constant */
+            method: "fixed";
+            /** @description Integer minor units (kobo) as a string. */
+            amountMinor: string;
+        } | {
+            /** @constant */
+            method: "percentage";
+            /** @description Hundredths of a percent: 2500 is 25%. */
+            basisPoints: number;
+        };
+        UpdateSplitRuleRequest: {
+            name?: string;
+            allocation?: components["schemas"]["SplitAllocationInput"];
+            /** @description 1 runs first, 10 last; ties run in the order the rules were created. */
+            priority?: number;
+        };
+        RunSplitRequest: {
+            /**
+             * Format: uuid
+             * @description Made once when the user opens the review; repeating it returns the same run.
+             */
+            idempotencyKey: string;
         };
         Health: {
             /** @enum {string} */
@@ -1806,6 +2958,176 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        WalletList: {
+            wallets: components["schemas"]["Wallet"][];
+            totalBalance: components["schemas"]["Money"] | null;
+        };
+        Wallet: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: components["schemas"]["WalletCategory"];
+            balance: components["schemas"]["Money"];
+            target: components["schemas"]["Money"] | null;
+            targetProgressBps: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SplitRuleList: {
+            /** @description In execution order. */
+            rules: components["schemas"]["SplitRule"][];
+        };
+        SplitRule: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["SplitRuleStatus"];
+            destination: components["schemas"]["SplitDestination"];
+            allocation: components["schemas"]["SplitAllocation"];
+            priority: number;
+            /** @description Why the rule cannot move money yet (FR-17); null when it can. */
+            blockedReason: ("kyc_required" | "salary_account_required") | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SplitDestination: {
+            type: components["schemas"]["SplitDestinationType"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string;
+        };
+        SplitAllocation: {
+            /** @constant */
+            method: "fixed";
+            amount: components["schemas"]["Money"];
+        } | {
+            /** @constant */
+            method: "percentage";
+            basisPoints: number;
+        };
+        SplitExecutionList: {
+            executions: components["schemas"]["SplitExecutionSummary"][];
+        };
+        SplitExecutionSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            trigger: "automatic" | "manual";
+            /** @example 2026-12 */
+            payCycle: string;
+            /** @enum {string} */
+            status: "pending" | "successful" | "partially_completed" | "failed";
+            /** @description The salary payment (automatic) or the unallocated salary (Run Now) used. */
+            salary: components["schemas"]["Money"];
+            totals: {
+                toWallets: components["schemas"]["Money"];
+                /** @description Transfers that arrived. */
+                toBeneficiaries: components["schemas"]["Money"];
+                /** @description Transfers still on their way. */
+                pending: components["schemas"]["Money"];
+                /** @description Left in the salary account by this split. */
+                remaining: components["schemas"]["Money"];
+            };
+            /** Format: date-time */
+            createdAt: string;
+            completedAt: string | null;
+        };
+        SplitPreview: {
+            /** @description Salary not yet allocated; null without a salary account. */
+            available: components["schemas"]["Money"] | null;
+            blockedReason: ("kyc_required" | "salary_account_required" | "no_active_rules" | "nothing_to_split") | null;
+            allocations: {
+                /** Format: uuid */
+                ruleId: string;
+                ruleName: string;
+                priority: number;
+                destination: {
+                    /** @enum {string} */
+                    type: "wallet" | "beneficiary";
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                };
+                requested: components["schemas"]["Money"];
+                /** @enum {string} */
+                outcome: "allocate" | "skip";
+                skipReason: components["schemas"]["SplitSkipReason"] | null;
+            }[];
+            allocated: components["schemas"]["Money"] | null;
+            remaining: components["schemas"]["Money"] | null;
+        };
+        /** @enum {string} */
+        SplitSkipReason: "insufficient_funds" | "rounds_to_zero";
+        SplitExecution: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            trigger: "automatic" | "manual";
+            /** @example 2026-12 */
+            payCycle: string;
+            /** @enum {string} */
+            status: "pending" | "successful" | "partially_completed" | "failed";
+            /** @description The salary payment (automatic) or the unallocated salary (Run Now) used. */
+            salary: components["schemas"]["Money"];
+            totals: {
+                toWallets: components["schemas"]["Money"];
+                /** @description Transfers that arrived. */
+                toBeneficiaries: components["schemas"]["Money"];
+                /** @description Transfers still on their way. */
+                pending: components["schemas"]["Money"];
+                /** @description Left in the salary account by this split. */
+                remaining: components["schemas"]["Money"];
+            };
+            /** Format: date-time */
+            createdAt: string;
+            completedAt: string | null;
+            allocations: components["schemas"]["SplitAllocationResult"][];
+        };
+        SplitAllocationResult: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ruleId: string;
+            ruleName: string;
+            priority: number;
+            /** @enum {string} */
+            method: "fixed" | "percentage";
+            basisPoints: number | null;
+            destination: {
+                /** @enum {string} */
+                type: "wallet" | "beneficiary";
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            requested: components["schemas"]["Money"];
+            /** @description Zero for skipped and failed allocations. */
+            allocated: components["schemas"]["Money"];
+            /** @description Funds left when the rule ran. */
+            availableAtTurn: components["schemas"]["Money"];
+            /** @enum {string} */
+            status: "pending" | "successful" | "failed" | "skipped";
+            skipReason: components["schemas"]["SplitSkipReason"] | null;
+            transfer: components["schemas"]["SplitTransfer"] | null;
+        };
+        SplitTransfer: {
+            /** @enum {string} */
+            status: "queued" | "pending" | "successful" | "failed" | "reversed";
+            /** @description Our reference, also used at the provider. */
+            reference: string;
+            providerReference: string | null;
+            bankName: string;
+            accountNumberLast4: string;
+            accountName: string;
+            fee: components["schemas"]["Money"] | null;
+            failureReason: string | null;
+            completedAt: string | null;
         };
     };
     responses: never;

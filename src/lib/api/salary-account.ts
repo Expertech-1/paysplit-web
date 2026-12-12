@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { apiRequest, type ClientContext } from "@/lib/api/http";
+import { moneySchema } from "@/lib/api/money-schema";
 import { parseOrThrow } from "@/lib/api/parse";
 import type { components } from "@/lib/api/schema";
 
@@ -10,11 +11,6 @@ type Schemas = components["schemas"];
 
 export type SalaryAccount = Schemas["SalaryAccount"];
 export type SalaryReceipt = Schemas["SalaryReceipt"];
-
-const moneySchema = z.object({
-  amountMinor: z.string().regex(/^-?\d+$/),
-  currency: z.string().length(3),
-}) satisfies z.ZodType<Schemas["Money"]>;
 
 const salaryAccountSchema = z.object({
   status: z.enum(["not_requested", "pending", "active", "failed"]),
