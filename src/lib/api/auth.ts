@@ -16,6 +16,7 @@ export const userSchema = z.object({
   emailVerified: z.boolean(),
   country: z.enum(["NG"]).nullable(),
   phoneNumber: z.string().nullable(),
+  activityEmails: z.boolean(),
 }) satisfies z.ZodType<components["schemas"]["User"]>;
 
 const sessionTokensSchema = z.object({
@@ -28,6 +29,8 @@ const sessionTokensSchema = z.object({
 
 export type User = z.infer<typeof userSchema>;
 export type SessionTokens = z.infer<typeof sessionTokensSchema>;
+
+type Caller = { accessToken: string; client: ClientContext };
 
 export type Credentials = { email: string; password: string };
 export type Registration = { firstName: string; lastName: string; email: string; password: string };
@@ -63,6 +66,17 @@ export async function getMe(accessToken: string): Promise<User> {
   return parseOrThrow(userSchema, body, "me");
 }
 
+/** Turns the salary-received and transfer-sent emails on or off. */
+export async function updateNotifications(activityEmails: boolean, caller: Caller): Promise<User> {
+  const body = await apiRequest({ method: "PUT", path: "/v1/me/notifications", body: { activityEmails }, ...caller });
+  return parseOrThrow(userSchema, body, "notifications");
+}
+
+/** Ends every session of the caller, this one included. */
+export async function logoutAll(caller: Caller): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/logout-all", ...caller });
+}
+
 export async function requestPasswordReset(email: string, client: ClientContext): Promise<void> {
   await apiRequest({ method: "POST", path: "/v1/auth/forgot-password", body: { email }, client });
 }
@@ -74,7 +88,7 @@ export async function resetPassword(reset: { token: string; password: string }, 
 /** Ends every session, this one included: the caller signs in again. */
 export async function changePassword(
   passwords: { currentPassword: string; newPassword: string },
-  caller: { accessToken: string; client: ClientContext },
+  caller: Caller,
 ): Promise<void> {
   await apiRequest({ method: "POST", path: "/v1/auth/change-password", body: passwords, ...caller });
 }
