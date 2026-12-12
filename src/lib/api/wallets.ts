@@ -15,7 +15,7 @@ export type WalletCategory = Schemas["WalletCategory"];
 export type NewWallet = Schemas["CreateWalletRequest"];
 export type WalletChanges = Schemas["UpdateWalletRequest"];
 
-const walletSchema = z.object({
+export const walletSchema = z.object({
   id: z.string(),
   name: z.string(),
   category: z.enum(["savings", "emergency", "rent", "education", "travel", "business", "other"]),

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import type { SalaryAccount } from "@/lib/api/salary-account";
+import { StatusBadge } from "@/components/states/status-badge";
 import { formatDateTime } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
 
@@ -128,8 +129,14 @@ function RecentReceipts({ receipts }: { receipts: SalaryAccount["recentReceipts"
         <ul className="divide-y rounded-xl border">
           {receipts.map((receipt) => (
             <li key={receipt.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-              <div className="grid">
-                <span className="font-medium">{receipt.senderName ?? "Incoming transfer"}</span>
+              <div className="grid justify-items-start">
+                {receipt.origin === "admin_test" ? (
+                  <span className="flex flex-wrap items-center gap-2 font-medium">
+                    PaySplit test pay-in <StatusBadge tone="neutral">Test, not salary</StatusBadge>
+                  </span>
+                ) : (
+                  <span className="font-medium">{receipt.senderName ?? "Incoming transfer"}</span>
+                )}
                 <span className="text-sm text-muted-foreground">
                   {[receipt.senderBank, formatDateTime(receipt.paidAt)].filter(Boolean).join(" · ")}
                 </span>

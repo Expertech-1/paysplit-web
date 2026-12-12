@@ -7,11 +7,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * A tab in the app header, current on its page and the pages under it. The current tab is bold
- * with a primary bar, so state never relies on colour alone.
+ * with a primary bar, so state never relies on colour alone. With `exact`, only its own page counts
+ * (for a home tab whose path prefixes every other tab's).
  */
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function NavLink({ href, exact = false, children }: { href: string; exact?: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
-  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+  const isCurrent = pathname === href || (!exact && pathname.startsWith(`${href}/`));
   return (
     <li className="flex">
       <Link

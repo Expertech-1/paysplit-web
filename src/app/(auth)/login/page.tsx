@@ -17,6 +17,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <AlertDescription>Your session ended. Sign in again to continue.</AlertDescription>
         </Alert>
       )}
+      {reason === "password-changed" && (
+        <Alert role="status">
+          <AlertDescription>Your password was changed and every device was signed out. Sign in with the new password.</AlertDescription>
+        </Alert>
+      )}
       <LoginForm next={typeof next === "string" ? next : undefined} />
     </div>
   );

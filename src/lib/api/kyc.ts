@@ -16,7 +16,7 @@ export type IdentitySubmission = Schemas["SubmitIdentityRequest"];
 
 const identityNumberType = z.enum(["bvn", "nin"]);
 
-const kycStatusSchema = z.object({
+export const kycStatusSchema = z.object({
   status: z.enum(["not_started", "in_progress", "action_required", "approved"]),
   nextStep: z.enum(["profile", "identity", "liveness"]).nullable(),
   country: z.enum(["NG"]).nullable(),

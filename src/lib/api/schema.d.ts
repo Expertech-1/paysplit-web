@@ -2702,6 +2702,748 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Customer counts and confirmed salary totals (FR-30)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminOverview"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Customers, newest first, with KYC status and pay-in eligibility (FR-30)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Name or email contains. */
+                    search?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of customers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUserList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One customer with salary, destinations, rules and splits (FR-30/31)
+         * @description Admins only: 403 FORBIDDEN for customers. Account numbers are masked. Each view is recorded in the audit log.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The customer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUserDetail"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/salary-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Salary payments across the platform, newest first (FR-31)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description User name or email, or provider reference, contains. */
+                    search?: string;
+                    userId?: string;
+                    origin?: "collection_account" | "admin_test";
+                    splitStatus?: "split" | "not_split";
+                    /** @description Paid at or after. */
+                    from?: string;
+                    /** @description Paid before. */
+                    to?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of salary payments */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSalaryReceiptList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/salary-receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One salary payment with its provider reference and split (FR-31)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The salary payment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSalaryReceiptDetail"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pay-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin test pay-ins, newest first (FR-32)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    userId?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of test pay-ins */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPayInList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Start a test salary pay-in for an eligible customer (FR-32)
+         * @description Admins only: 403 FORBIDDEN for customers. The customer must be KYC approved with an active salary account (409 PAY_IN_NOT_ALLOWED). Runs only with the payment provider in test mode (409 TEST_PAY_INS_UNAVAILABLE). The pay-in starts queued; it is confirmed only by the provider's pay-in webhook, and then split with the customer's active rules. 201 for a new pay-in; 200 with the same one when the idempotencyKey was used before.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateAdminPayInRequest"];
+                };
+            };
+            responses: {
+                /** @description The pay-in this key already made */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPayIn"];
+                    };
+                };
+                /** @description The new pay-in */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPayIn"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A provider is temporarily unavailable; nothing was saved */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pay-ins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One test pay-in with its split breakdown (FR-32)
+         * @description Admins only: 403 FORBIDDEN for customers.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The test pay-in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPayIn"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The audit log, newest first
+         * @description Admins only: 403 FORBIDDEN for customers. Insert-only: logins, KYC changes, rule changes, disbursements and admin actions.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description An action, or a prefix such as "auth". */
+                    action?: string;
+                    actorUserId?: string;
+                    subjectId?: string;
+                    from?: string;
+                    to?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of audit events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditEventList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update the admin's own name and phone number (FR-33)
+         * @description Admins only: 403 FORBIDDEN for customers. Recorded in the audit log. Change the password with POST /v1/auth/change-password.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAdminProfileRequest"];
+                };
+            };
+            responses: {
+                /** @description The updated admin */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2830,6 +3572,22 @@ export interface components {
              */
             idempotencyKey: string;
         };
+        CreateAdminPayInRequest: {
+            /** Format: uuid */
+            userId: string;
+            /** @description Integer minor units (kobo) as a string. */
+            amountMinor: string;
+            /**
+             * Format: uuid
+             * @description Made once when the admin opens the review; repeating it returns the same pay-in.
+             */
+            idempotencyKey: string;
+        };
+        UpdateAdminProfileRequest: {
+            firstName: string;
+            lastName: string;
+            phoneNumber: string;
+        };
         Health: {
             /** @enum {string} */
             status: "ok" | "unavailable";
@@ -2926,7 +3684,13 @@ export interface components {
             narration: string | null;
             /** Format: date-time */
             paidAt: string;
+            origin: components["schemas"]["SalaryReceiptOrigin"];
         };
+        /**
+         * @description collection_account: paid into the salary account. admin_test: a PaySplit test pay-in, not a real salary payment.
+         * @enum {string}
+         */
+        SalaryReceiptOrigin: "collection_account" | "admin_test";
         BankList: {
             banks: components["schemas"]["Bank"][];
         };
@@ -3017,13 +3781,16 @@ export interface components {
         SplitExecutionSummary: {
             /** Format: uuid */
             id: string;
-            /** @enum {string} */
-            trigger: "automatic" | "manual";
+            /**
+             * @description automatic: the pay cycle split of a pay-in. manual: Run Now. admin_test: the split of a PaySplit test pay-in.
+             * @enum {string}
+             */
+            trigger: "automatic" | "manual" | "admin_test";
             /** @example 2026-12 */
             payCycle: string;
             /** @enum {string} */
             status: "pending" | "successful" | "partially_completed" | "failed";
-            /** @description The salary payment (automatic) or the unallocated salary (Run Now) used. */
+            /** @description The pay-in (automatic, admin_test) or the unallocated salary (Run Now) the split used. */
             salary: components["schemas"]["Money"];
             totals: {
                 toWallets: components["schemas"]["Money"];
@@ -3067,13 +3834,16 @@ export interface components {
         SplitExecution: {
             /** Format: uuid */
             id: string;
-            /** @enum {string} */
-            trigger: "automatic" | "manual";
+            /**
+             * @description automatic: the pay cycle split of a pay-in. manual: Run Now. admin_test: the split of a PaySplit test pay-in.
+             * @enum {string}
+             */
+            trigger: "automatic" | "manual" | "admin_test";
             /** @example 2026-12 */
             payCycle: string;
             /** @enum {string} */
             status: "pending" | "successful" | "partially_completed" | "failed";
-            /** @description The salary payment (automatic) or the unallocated salary (Run Now) used. */
+            /** @description The pay-in (automatic, admin_test) or the unallocated salary (Run Now) the split used. */
             salary: components["schemas"]["Money"];
             totals: {
                 toWallets: components["schemas"]["Money"];
@@ -3128,6 +3898,258 @@ export interface components {
             fee: components["schemas"]["Money"] | null;
             failureReason: string | null;
             completedAt: string | null;
+        };
+        AdminOverview: {
+            users: {
+                total: number;
+                verified: number;
+                unverified: number;
+            };
+            /** @description Salary paid in through PaySplit, per currency. Test pay-ins excluded. */
+            confirmedSalary: components["schemas"]["Money"][];
+            /** @description Admin test pay-ins confirmed by the provider, per currency. */
+            confirmedTestPayIns: components["schemas"]["Money"][];
+        };
+        AdminUserList: {
+            users: components["schemas"]["AdminUserSummary"][];
+            total: number;
+        };
+        AdminUserSummary: {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+            /** @enum {string} */
+            kycStatus: "not_started" | "in_progress" | "action_required" | "approved";
+            /** @enum {string} */
+            salaryAccountStatus: "not_requested" | "pending" | "active" | "failed";
+            payInEligibility: components["schemas"]["PayInEligibility"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PayInEligibility: {
+            eligible: boolean;
+            /** @description Why the user cannot get a test pay-in; null when eligible. */
+            reason: ("kyc_not_approved" | "salary_account_not_active") | null;
+        };
+        AdminUserDetail: {
+            user: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+                emailVerified: boolean;
+                /** @enum {string} */
+                kycStatus: "not_started" | "in_progress" | "action_required" | "approved";
+                /** @enum {string} */
+                salaryAccountStatus: "not_requested" | "pending" | "active" | "failed";
+                payInEligibility: components["schemas"]["PayInEligibility"];
+                /** Format: date-time */
+                createdAt: string;
+                country: string | null;
+                phoneNumber: string | null;
+            };
+            kyc: components["schemas"]["KycStatus"];
+            salaryAccount: {
+                /** @enum {string} */
+                status: "not_requested" | "pending" | "active" | "failed";
+                bankName: string | null;
+                accountName: string | null;
+                accountNumberLast4: string | null;
+                balance: components["schemas"]["Money"] | null;
+            };
+            /** @description Newest first, up to 20. */
+            salaryReceipts: components["schemas"]["AdminSalaryReceipt"][];
+            wallets: components["schemas"]["Wallet"][];
+            beneficiaries: components["schemas"]["AdminBeneficiary"][];
+            splitRules: components["schemas"]["SplitRule"][];
+            /** @description Newest first, up to 20. */
+            splits: components["schemas"]["SplitExecutionSummary"][];
+            /** @description Newest first, up to 20. */
+            payIns: components["schemas"]["AdminPayInSummary"][];
+        };
+        AdminSalaryReceipt: {
+            /** Format: uuid */
+            id: string;
+            amount: components["schemas"]["Money"];
+            senderName: string | null;
+            senderBank: string | null;
+            narration: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            origin: components["schemas"]["SalaryReceiptOrigin"];
+            user: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+            };
+            provider: string;
+            providerReference: string;
+            fee: components["schemas"]["Money"];
+            /**
+             * @description split: a split (automatic, Run Now or test) has taken this pay-in into account.
+             * @enum {string}
+             */
+            splitStatus: "split" | "not_split";
+        };
+        AdminBeneficiary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: components["schemas"]["BeneficiaryCategory"];
+            bankCode: string;
+            bankName: string;
+            /** @description The bank's name for the account holder. */
+            accountName: string;
+            narration: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            accountNumberLast4: string;
+        };
+        AdminPayInSummary: {
+            /**
+             * Format: uuid
+             * @description Also the provider reference.
+             */
+            id: string;
+            status: components["schemas"]["AdminPayInStatus"];
+            failureReason: string | null;
+            user: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+            };
+            admin: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            };
+            submitted: components["schemas"]["Money"];
+            /** @description What the provider confirmed. */
+            confirmed: components["schemas"]["Money"] | null;
+            salaryReceiptId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            confirmedAt: string | null;
+            split: components["schemas"]["SplitExecutionSummary"] | null;
+        };
+        /**
+         * @description queued: not sent yet. pending: the provider took it and has not confirmed it. confirmed: the provider confirmed the money arrived. failed: the provider refused it.
+         * @enum {string}
+         */
+        AdminPayInStatus: "queued" | "pending" | "confirmed" | "failed";
+        AdminSalaryReceiptList: {
+            receipts: components["schemas"]["AdminSalaryReceipt"][];
+            total: number;
+        };
+        AdminSalaryReceiptDetail: {
+            /** Format: uuid */
+            id: string;
+            amount: components["schemas"]["Money"];
+            senderName: string | null;
+            senderBank: string | null;
+            narration: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            origin: components["schemas"]["SalaryReceiptOrigin"];
+            user: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+            };
+            provider: string;
+            providerReference: string;
+            fee: components["schemas"]["Money"];
+            /**
+             * @description split: a split (automatic, Run Now or test) has taken this pay-in into account.
+             * @enum {string}
+             */
+            splitStatus: "split" | "not_split";
+            adminPayInId: string | null;
+            /** @description The split of this pay-in; null when not split or split by Run Now. */
+            split: components["schemas"]["SplitExecution"] | null;
+        };
+        AdminPayInList: {
+            payIns: components["schemas"]["AdminPayInSummary"][];
+            total: number;
+        };
+        AdminPayIn: {
+            /**
+             * Format: uuid
+             * @description Also the provider reference.
+             */
+            id: string;
+            status: components["schemas"]["AdminPayInStatus"];
+            failureReason: string | null;
+            user: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+            };
+            admin: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+            };
+            submitted: components["schemas"]["Money"];
+            /** @description What the provider confirmed. */
+            confirmed: components["schemas"]["Money"] | null;
+            salaryReceiptId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            confirmedAt: string | null;
+            /** @description The split of the confirmed pay-in, once it has run. */
+            split: components["schemas"]["SplitExecution"] | null;
+        };
+        AuditEventList: {
+            events: components["schemas"]["AuditEvent"][];
+            total: number;
+        };
+        AuditEvent: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            action: string;
+            /** @description Null for work the system did. */
+            actor: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+                /** Format: email */
+                email: string;
+                /** @enum {string} */
+                role: "user" | "admin";
+            } | null;
+            subjectType: string | null;
+            subjectId: string | null;
+            ip: string | null;
+            userAgent: string | null;
+            metadata: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: never;
