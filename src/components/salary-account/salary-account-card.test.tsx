@@ -24,6 +24,7 @@ const active: SalaryAccount = {
       senderBank: "Demo Bank",
       narration: "December salary",
       paidAt: "2026-12-11T12:15:46.000Z",
+      origin: "collection_account",
     },
   ],
 };

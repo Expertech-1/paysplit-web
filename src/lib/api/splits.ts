@@ -23,7 +23,7 @@ const skipReasonSchema = z.enum(["insufficient_funds", "rounds_to_zero"]);
 
 const summaryFields = {
   id: z.string(),
-  trigger: z.enum(["automatic", "manual"]),
+  trigger: z.enum(["automatic", "manual", "admin_test"]),
   payCycle: z.string(),
   status: z.enum(["pending", "successful", "partially_completed", "failed"]),
   salary: moneySchema,

@@ -29,6 +29,7 @@ export const TRANSFER_STATUS: Record<TransferStatus, Label> = {
 export const TRIGGER_LABELS: Record<SplitExecutionSummary["trigger"], string> = {
   automatic: "Salary arrived",
   manual: "Run Now",
+  admin_test: "PaySplit test pay-in",
 };
 
 type SkipReason = NonNullable<SplitAllocationResult["skipReason"]>;

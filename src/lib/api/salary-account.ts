@@ -24,6 +24,7 @@ const salaryAccountSchema = z.object({
       senderBank: z.string().nullable(),
       narration: z.string().nullable(),
       paidAt: z.string(),
+      origin: z.enum(["collection_account", "admin_test"]),
     }),
   ),
 }) satisfies z.ZodType<SalaryAccount>;
