@@ -14,7 +14,7 @@ export type SplitRuleStatus = Schemas["SplitRuleStatus"];
 export type NewSplitRule = Schemas["CreateSplitRuleRequest"];
 export type SplitRuleChanges = Schemas["UpdateSplitRuleRequest"];
 
-const splitRuleSchema = z.object({
+export const splitRuleSchema = z.object({
   id: z.string(),
   name: z.string(),
   status: z.enum(["draft", "active", "paused"]),

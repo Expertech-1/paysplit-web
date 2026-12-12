@@ -65,8 +65,8 @@ const allocationSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<SplitAllocationResult>;
 
-const summarySchema = z.object(summaryFields) satisfies z.ZodType<SplitExecutionSummary>;
-const executionSchema = z.object({
+export const splitSummarySchema = z.object(summaryFields) satisfies z.ZodType<SplitExecutionSummary>;
+export const splitExecutionSchema = z.object({
   ...summaryFields,
   allocations: z.array(allocationSchema),
 }) satisfies z.ZodType<SplitExecution>;
@@ -93,12 +93,12 @@ type Caller = { accessToken: string; client?: ClientContext };
 
 export async function listSplits({ accessToken }: Caller): Promise<SplitExecutionSummary[]> {
   const body = await apiRequest({ method: "GET", path: "/v1/splits?limit=50", accessToken });
-  return parseOrThrow(z.object({ executions: z.array(summarySchema) }), body, "split history").executions;
+  return parseOrThrow(z.object({ executions: z.array(splitSummarySchema) }), body, "split history").executions;
 }
 
 export async function getSplit(id: string, { accessToken }: Caller): Promise<SplitExecution> {
   const body = await apiRequest({ method: "GET", path: `/v1/splits/${encodeURIComponent(id)}`, accessToken });
-  return parseOrThrow(executionSchema, body, "split");
+  return parseOrThrow(splitExecutionSchema, body, "split");
 }
 
 export async function previewSplit({ accessToken }: Caller): Promise<SplitPreview> {
@@ -109,5 +109,5 @@ export async function previewSplit({ accessToken }: Caller): Promise<SplitPrevie
 /** Run Now. The same key always returns the same run, so a retried click never splits twice. */
 export async function runSplit(idempotencyKey: string, caller: Caller): Promise<SplitExecution> {
   const body = await apiRequest({ method: "POST", path: "/v1/splits/run", body: { idempotencyKey }, ...caller });
-  return parseOrThrow(executionSchema, body, "split run");
+  return parseOrThrow(splitExecutionSchema, body, "split run");
 }

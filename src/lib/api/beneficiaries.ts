@@ -25,7 +25,7 @@ const resolvedAccountSchema = z.object({
   accountName: z.string(),
 }) satisfies z.ZodType<ResolvedAccount>;
 
-const beneficiarySchema = z.object({
+export const beneficiarySchema = z.object({
   id: z.string(),
   name: z.string(),
   category: z.enum(["family", "personal", "rent", "utilities", "education", "bills", "other"]),
