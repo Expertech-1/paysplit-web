@@ -30,7 +30,7 @@ export const PAY_IN_STATUS: Record<AdminPayInSummary["status"], Label & { detail
   pending: {
     label: "Awaiting confirmation",
     tone: "info",
-    detail: "The provider took the charge. PaySplit is waiting for its confirmation before splitting.",
+    detail: "Waiting for the sandbox payment. PaySplit splits the money once the provider confirms it.",
   },
   confirmed: { label: "Confirmed", tone: "success", detail: "The provider confirmed the money arrived." },
   failed: { label: "Failed", tone: "danger", detail: "The provider did not take the pay-in. No money moved." },

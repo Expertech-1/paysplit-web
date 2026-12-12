@@ -85,7 +85,7 @@ export function PayInForm({ user, account }: PayInFormProps) {
           label="Amount in naira"
           inputMode="decimal"
           placeholder="e.g. 250000"
-          hint="Test money only. It is charged to the payment provider's test card, never a real account."
+          hint="Test money only. You pay it on the payment provider's sandbox checkout with its test card, never a real account."
           registration={form.register("amount")}
           error={errors.amount?.message}
         />

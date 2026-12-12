@@ -36,8 +36,13 @@ export async function getSalaryAccount({ accessToken }: Caller): Promise<SalaryA
   return parseOrThrow(salaryAccountSchema, body, "salary account");
 }
 
-/** Asks the API to open (or retry opening) the account; it answers while the provider works. */
-export async function requestSalaryAccount(caller: Caller): Promise<SalaryAccount> {
-  const body = await apiRequest({ method: "POST", path: "/v1/salary-account", ...caller });
+export type OpenSalaryAccountInput = Schemas["OpenSalaryAccountRequest"];
+
+/**
+ * Opens (or retries opening) the account with the identity number the user verified, which the
+ * payment provider needs. The API passes it through and never stores it.
+ */
+export async function requestSalaryAccount(input: OpenSalaryAccountInput, caller: Caller): Promise<SalaryAccount> {
+  const body = await apiRequest({ method: "POST", path: "/v1/salary-account", body: input, ...caller });
   return parseOrThrow(salaryAccountSchema, body, "salary account request");
 }
