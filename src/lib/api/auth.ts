@@ -62,3 +62,19 @@ export async function getMe(accessToken: string): Promise<User> {
   const body = await apiRequest({ method: "GET", path: "/v1/me", accessToken });
   return parseOrThrow(userSchema, body, "me");
 }
+
+export async function requestPasswordReset(email: string, client: ClientContext): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/forgot-password", body: { email }, client });
+}
+
+export async function resetPassword(reset: { token: string; password: string }, client: ClientContext): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/reset-password", body: reset, client });
+}
+
+/** Ends every session, this one included: the caller signs in again. */
+export async function changePassword(
+  passwords: { currentPassword: string; newPassword: string },
+  caller: { accessToken: string; client: ClientContext },
+): Promise<void> {
+  await apiRequest({ method: "POST", path: "/v1/auth/change-password", body: passwords, ...caller });
+}

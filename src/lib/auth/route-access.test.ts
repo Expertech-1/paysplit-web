@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { decideNavigation, routeAccess, safeNextPath } from "./route-access";
+import { decideNavigation, landingPath, routeAccess, safeNextPath } from "./route-access";
 
 describe("routeAccess", () => {
   it.each([
     ["/login", "guest"],
     ["/register", "guest"],
+    ["/forgot-password", "guest"],
+    ["/reset-password", "public"],
     ["/session-expired", "public"],
     ["/verify-email", "public"],
     ["/verify", "user"],
@@ -31,6 +33,11 @@ describe("decideNavigation", () => {
     expect(decideNavigation("guest", "user", "/login")).toEqual({ type: "redirect", to: "/dashboard" });
   });
 
+  it("keeps admins on their own dashboard", () => {
+    expect(decideNavigation("guest", "admin", "/login")).toEqual({ type: "redirect", to: "/admin" });
+    expect(decideNavigation("user", "admin", "/dashboard")).toEqual({ type: "redirect", to: "/admin" });
+  });
+
   it("keeps non-admins out of the admin area", () => {
     expect(decideNavigation("admin", "user", "/admin")).toEqual({ type: "redirect", to: "/dashboard" });
     expect(decideNavigation("admin", null, "/admin")).toEqual({ type: "redirect", to: "/login?next=%2Fadmin" });
@@ -41,6 +48,20 @@ describe("decideNavigation", () => {
     expect(decideNavigation("user", "user", "/dashboard")).toEqual({ type: "allow" });
     expect(decideNavigation("guest", null, "/login")).toEqual({ type: "allow" });
     expect(decideNavigation("public", null, "/session-expired")).toEqual({ type: "allow" });
+  });
+});
+
+describe("landingPath", () => {
+  it("opens the requested page when the role may open it", () => {
+    expect(landingPath("user", "/rules")).toBe("/rules");
+    expect(landingPath("admin", "/admin/users?search=ada")).toBe("/admin/users?search=ada");
+  });
+
+  it("otherwise starts at the role's home", () => {
+    expect(landingPath("admin", undefined)).toBe("/admin");
+    expect(landingPath("admin", "/dashboard")).toBe("/admin");
+    expect(landingPath("user", "/admin")).toBe("/dashboard");
+    expect(landingPath("user", "https://evil.example")).toBe("/dashboard");
   });
 });
 
