@@ -3,19 +3,18 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { createPayIn, updateAdminProfile, type AdminPayIn } from "@/lib/api/admin";
-import { readClientContext } from "@/lib/api/client-context";
 import { ApiError } from "@/lib/api/http";
-import { requireAccessToken, SESSION_EXPIRED_PATH } from "@/lib/auth/session";
+import { SESSION_EXPIRED_PATH } from "@/lib/auth/session";
 import { nairaToKobo } from "@/lib/format/money-input";
 import { toFormError, validationError, withFormFieldNames } from "@/lib/forms/api-form-error";
 import type { FormResult } from "@/lib/forms/form-result";
 
 import { ADMIN_PATH, adminPayInPath } from "./paths";
 import { adminProfileSchema, payInSchema, type AdminProfileField, type AdminProfileValues, type PayInValues } from "./schemas";
+import { adminCaller } from "./server";
 
 const PAY_IN_MESSAGES: Record<string, string> = {
   PAY_IN_NOT_ALLOWED: "This user can't get a pay-in yet: they need approved identity verification and an active salary account.",
@@ -26,10 +25,6 @@ const PAY_IN_MESSAGES: Record<string, string> = {
   FORBIDDEN: "Only admins can start pay-ins.",
 };
 
-async function caller() {
-  return { accessToken: await requireAccessToken(), client: readClientContext(await headers()) };
-}
-
 /**
  * FR-32: starts a test pay-in. The key is made when the review opens, so a double click or a
  * retry returns the same pay-in. Opens the pay-in on success.
@@ -38,9 +33,10 @@ export async function createPayInAction(input: PayInValues): Promise<FormResult<
   const parsed = payInSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error.issues);
   const { userId, amount, idempotencyKey } = parsed.data;
+  const caller = await adminCaller();
   let payIn: AdminPayIn;
   try {
-    payIn = await createPayIn({ userId, amountMinor: nairaToKobo(amount) ?? "", idempotencyKey }, await caller());
+    payIn = await createPayIn({ userId, amountMinor: nairaToKobo(amount) ?? "", idempotencyKey }, caller);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SESSION_EXPIRED_PATH);
     return toFormError(withFormFieldNames(error, { amountMinor: "amount" }), ["amount"], PAY_IN_MESSAGES);
@@ -52,8 +48,9 @@ export async function createPayInAction(input: PayInValues): Promise<FormResult<
 export async function updateAdminProfileAction(input: AdminProfileValues): Promise<FormResult<AdminProfileField>> {
   const parsed = adminProfileSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error.issues);
+  const caller = await adminCaller();
   try {
-    await updateAdminProfile(parsed.data, await caller());
+    await updateAdminProfile(parsed.data, caller);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SESSION_EXPIRED_PATH);
     return toFormError(error, ["firstName", "lastName", "phoneNumber"]);
