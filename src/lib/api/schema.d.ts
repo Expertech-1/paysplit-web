@@ -775,6 +775,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn salary and transfer-sent emails on or off (needs a verified email)
+         * @description Covers salary-received and transfer-sent emails. Failed or reversed transfer alerts and account and security emails (verification, sign-in alerts, password changes, KYC and salary account status) are always sent. A change is recorded in the audit log; saving the current value changes nothing.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateNotificationsRequest"];
+                };
+            };
+            responses: {
+                /** @description The updated user */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kyc": {
         parameters: {
             query?: never;
@@ -3759,6 +3829,9 @@ export interface components {
         };
         /** @enum {string} */
         CountryCode: "NG";
+        UpdateNotificationsRequest: {
+            activityEmails: boolean;
+        };
         SubmitIdentityRequest: {
             idType: components["schemas"]["IdentityNumberType"];
             idNumber: string;
@@ -3912,6 +3985,8 @@ export interface components {
             country: components["schemas"]["CountryCode"] | null;
             /** @description E.164, e.g. +2348031234567 */
             phoneNumber: string | null;
+            /** @description Whether salary-received and transfer-sent emails are sent. Failed-transfer, account and security emails are always sent. */
+            activityEmails: boolean;
         };
         KycStatus: {
             /**

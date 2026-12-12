@@ -22,6 +22,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <AlertDescription>Your password was changed and every device was signed out. Sign in with the new password.</AlertDescription>
         </Alert>
       )}
+      {reason === "signed-out-everywhere" && (
+        <Alert role="status">
+          <AlertDescription>You signed out on every device. Sign in again to continue here.</AlertDescription>
+        </Alert>
+      )}
       <LoginForm next={typeof next === "string" ? next : undefined} />
     </div>
   );

@@ -9,6 +9,7 @@ import {
   changePassword,
   login,
   logout,
+  logoutAll,
   register,
   requestPasswordReset,
   resendVerification,
@@ -164,4 +165,17 @@ export async function logoutAction(): Promise<void> {
     }
   }
   redirect(LOGIN_PATH);
+}
+
+/** Signs out every device, this one too. The API refuses new requests on those sessions at once. */
+export async function logoutEverywhereAction(): Promise<FormResult<never>> {
+  const caller = { accessToken: await requireAccessToken(), client: readClientContext(await headers()) };
+  try {
+    await logoutAll(caller);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect(SESSION_EXPIRED_PATH);
+    return toFormError(error, []);
+  }
+  clearSessionCookies(await cookies());
+  redirect(`${LOGIN_PATH}?reason=signed-out-everywhere`);
 }
