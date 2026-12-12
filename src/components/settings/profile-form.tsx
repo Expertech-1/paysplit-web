@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -23,6 +24,7 @@ type ProfileFormProps = {
 
 /** Country and phone number, the same profile the KYC flow sets up. */
 export function ProfileForm({ defaults, countryLocked }: ProfileFormProps) {
+  const router = useRouter();
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { country: defaults.country ?? "NG", phoneNumber: defaults.phoneNumber ?? "" },
@@ -38,6 +40,8 @@ export function ProfileForm({ defaults, countryLocked }: ProfileFormProps) {
     if (result.status === "success") {
       form.reset(values);
       setSaved(true);
+      // The account summary shows the KYC step this save may have moved on.
+      router.refresh();
       return;
     }
     applyFieldErrors(form.setError, result.fieldErrors);

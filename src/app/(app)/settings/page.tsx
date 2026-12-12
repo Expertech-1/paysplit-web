@@ -44,7 +44,7 @@ export default async function SettingsPage() {
           { label: "Settings" },
         ]}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,--spacing(88))_minmax(0,1fr)]">
         <div className="grid gap-6">
           <Section title="Account">
             <dl className="grid gap-4">
@@ -106,8 +106,9 @@ export default async function SettingsPage() {
 
 /** The KYC status, or undefined when it could not be loaded (the page still renders). */
 async function loadKycStatus(): Promise<KycStatus | undefined> {
+  const accessToken = await requireAccessToken();
   try {
-    return await getKycStatus({ accessToken: await requireAccessToken() });
+    return await getKycStatus({ accessToken });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401)
       redirect(SESSION_EXPIRED_PATH);
@@ -159,7 +160,7 @@ function KycSummary({
           href="/verify"
           className="text-sm text-primary underline-offset-4 hover:underline"
         >
-          Continue verification
+          {kyc.status === "not_started" ? "Start verification" : "Continue verification"}
         </Link>
       )}
     </span>

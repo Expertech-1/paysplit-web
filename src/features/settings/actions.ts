@@ -5,7 +5,6 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { KYC_ERROR_MESSAGES } from "@/features/kyc/messages";
 import { updateNotifications } from "@/lib/api/auth";
 import { readClientContext } from "@/lib/api/client-context";
 import { ApiError } from "@/lib/api/http";
@@ -14,6 +13,8 @@ import { toFormError, validationError } from "@/lib/forms/api-form-error";
 import type { FormResult } from "@/lib/forms/form-result";
 
 import { notificationsSchema, type NotificationsValues } from "./schemas";
+
+const EMAIL_NOT_VERIFIED = "Verify your email first. Open the link we emailed you, then come back.";
 
 export async function updateNotificationsAction(input: NotificationsValues): Promise<FormResult<never>> {
   const parsed = notificationsSchema.safeParse(input);
@@ -24,6 +25,6 @@ export async function updateNotificationsAction(input: NotificationsValues): Pro
     return { status: "success" };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SESSION_EXPIRED_PATH);
-    return toFormError(error, [], KYC_ERROR_MESSAGES);
+    return toFormError(error, [], { EMAIL_NOT_VERIFIED });
   }
 }

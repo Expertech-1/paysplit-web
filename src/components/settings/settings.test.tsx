@@ -13,6 +13,7 @@ import { SignOutEverywhere } from "./sign-out-everywhere";
 vi.mock("@/features/auth/actions", () => ({ logoutEverywhereAction: vi.fn() }));
 vi.mock("@/features/kyc/actions", () => ({ saveProfileAction: vi.fn() }));
 vi.mock("@/features/settings/actions", () => ({ updateNotificationsAction: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 describe("settings", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -81,7 +82,7 @@ describe("settings", () => {
   });
 
   describe("sign out everywhere", () => {
-    it("signs out every session", async () => {
+    it("asks for every session to end, and explains a failure", async () => {
       vi.mocked(logoutEverywhereAction).mockResolvedValue({ status: "error", message: "We couldn't reach PaySplit just now." });
       const actor = userEvent.setup();
       render(<SignOutEverywhere />);
