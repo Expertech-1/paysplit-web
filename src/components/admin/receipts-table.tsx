@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { DataTable } from "@/components/admin/section";
+import { DataTable } from "@/components/lists/section";
 import { StatusBadge } from "@/components/states/status-badge";
 import { fullName, RECEIPT_ORIGIN, SPLIT_STATUS } from "@/features/admin/labels";
 import { adminSalaryPaymentPath, adminUserPath } from "@/features/admin/paths";

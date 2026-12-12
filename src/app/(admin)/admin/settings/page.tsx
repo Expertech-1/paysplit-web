@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { AdminProfileForm } from "@/components/admin/admin-profile-form";
 import { DetailsList } from "@/components/admin/details-list";
-import { Section } from "@/components/admin/section";
+import { Section } from "@/components/lists/section";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { ADMIN_PATH } from "@/features/admin/paths";

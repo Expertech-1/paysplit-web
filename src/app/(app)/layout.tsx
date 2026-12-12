@@ -9,6 +9,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <AppHeader homeHref="/dashboard" user={user} navLabel="Main">
         <NavLink href="/dashboard">Dashboard</NavLink>
+        <NavLink href="/transactions">Transactions</NavLink>
         <NavLink href="/destinations">Destinations</NavLink>
         <NavLink href="/rules">Split rules</NavLink>
         <NavLink href="/splits">Splits</NavLink>

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Pagination } from "@/components/admin/pagination";
+import { Pagination } from "@/components/lists/pagination";
 import { PayInsTable } from "@/components/admin/pay-ins-table";
-import { EmptyState, Section } from "@/components/admin/section";
+import { EmptyState, Section } from "@/components/lists/section";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ADMIN_NEW_PAY_IN_PATH, ADMIN_PATH, ADMIN_PAY_INS_PATH } from "@/features/admin/paths";
-import { PAGE_SIZE, pageFrom } from "@/features/admin/schemas";
+import { PAGE_SIZE, pageFrom } from "@/lib/list-params";
 import { adminCaller } from "@/features/admin/server";
 import { listPayIns } from "@/lib/api/admin";
 

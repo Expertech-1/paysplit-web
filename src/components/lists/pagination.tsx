@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { PAGE_SIZE } from "@/features/admin/schemas";
+import { PAGE_SIZE } from "@/lib/list-params";
 
 type PaginationProps = {
   page: number;

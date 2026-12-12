@@ -1,4 +1,4 @@
-import { DataTable } from "@/components/admin/section";
+import { DataTable } from "@/components/lists/section";
 import { StatusBadge } from "@/components/states/status-badge";
 import { EXECUTION_STATUS, payCycleLabel, TRIGGER_LABELS } from "@/features/splits/labels";
 import type { SplitExecutionSummary } from "@/lib/api/splits";

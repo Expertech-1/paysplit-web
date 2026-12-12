@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
-import { FilterForm, FilterInput, FilterSelect } from "@/components/admin/filter-form";
-import { Pagination } from "@/components/admin/pagination";
+import { FilterForm, FilterInput, FilterSelect } from "@/components/lists/filter-form";
+import { Pagination } from "@/components/lists/pagination";
 import { ReceiptsTable } from "@/components/admin/receipts-table";
-import { EmptyState, Section } from "@/components/admin/section";
+import { EmptyState, Section } from "@/components/lists/section";
 import { PageHeader } from "@/components/layout/page-header";
-import { dayParam, lagosDayRange, oneOf, textParam } from "@/features/admin/filters";
+import { dayParam, lagosDayRange, oneOf, textParam } from "@/lib/list-params";
 import { RECEIPT_ORIGIN, SPLIT_STATUS } from "@/features/admin/labels";
 import { ADMIN_PATH, ADMIN_SALARY_PAYMENTS_PATH } from "@/features/admin/paths";
-import { PAGE_SIZE, pageFrom } from "@/features/admin/schemas";
+import { PAGE_SIZE, pageFrom } from "@/lib/list-params";
 import { adminCaller } from "@/features/admin/server";
 import { listReceipts, type AdminSalaryReceipt } from "@/lib/api/admin";
 

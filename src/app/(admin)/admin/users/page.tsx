@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
-import { FilterForm, FilterInput } from "@/components/admin/filter-form";
-import { Pagination } from "@/components/admin/pagination";
-import { EmptyState, Section } from "@/components/admin/section";
+import { FilterForm, FilterInput } from "@/components/lists/filter-form";
+import { Pagination } from "@/components/lists/pagination";
+import { EmptyState, Section } from "@/components/lists/section";
 import { UsersTable } from "@/components/admin/users-table";
 import { PageHeader } from "@/components/layout/page-header";
-import { textParam } from "@/features/admin/filters";
+import { textParam } from "@/lib/list-params";
 import { ADMIN_PATH, ADMIN_USERS_PATH } from "@/features/admin/paths";
-import { PAGE_SIZE, pageFrom } from "@/features/admin/schemas";
+import { PAGE_SIZE, pageFrom } from "@/lib/list-params";
 import { adminCaller } from "@/features/admin/server";
 import { listUsers } from "@/lib/api/admin";
 

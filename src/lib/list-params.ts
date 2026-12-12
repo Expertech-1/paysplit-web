@@ -17,6 +17,13 @@ export function oneOf<T extends string>(value: Param, options: readonly T[]): T 
   return typeof value === "string" && (options as readonly string[]).includes(value) ? (value as T) : undefined;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A record id from the URL; the API decides whether it is the user's. */
+export function idParam(value: Param): string | undefined {
+  return typeof value === "string" && UUID.test(value) ? value : undefined;
+}
+
 /** "2026-12-01" from a date input, if it is a real calendar day. */
 export function dayParam(value: Param): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -42,4 +49,16 @@ export function endOfLagosDay(day: string): string {
 /** The API's from/to bounds for a date range picked in Lagos days. */
 export function lagosDayRange(from: string | undefined, to: string | undefined) {
   return { from: from && startOfLagosDay(from), to: to && endOfLagosDay(to) };
+}
+
+/**
+ * Page number from the URL (1 when missing or not a number) and the API offset for it. Pages stop
+ * where the API's offset limit does, so a hand-edited page number shows an empty page, not an error.
+ */
+export const PAGE_SIZE = 20;
+const MAX_OFFSET = 100_000;
+const MAX_PAGE = MAX_OFFSET / PAGE_SIZE + 1;
+export function pageFrom(value: string | string[] | undefined): { page: number; offset: number } {
+  const page = typeof value === "string" && /^\d{1,6}$/.test(value) ? Math.min(Math.max(Number(value), 1), MAX_PAGE) : 1;
+  return { page, offset: (page - 1) * PAGE_SIZE };
 }

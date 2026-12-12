@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { dayParam, endOfLagosDay, lagosDayRange, oneOf, textParam } from "./filters";
+import { dayParam, endOfLagosDay, idParam, lagosDayRange, oneOf, textParam } from "./list-params";
 
-describe("admin list filters", () => {
+describe("list filters", () => {
   it("keeps trimmed text and drops empty, repeated or long values", () => {
     expect(textParam("  ada ")).toBe("ada");
     expect(textParam("   ")).toBeUndefined();
@@ -28,5 +28,11 @@ describe("admin list filters", () => {
     });
     expect(lagosDayRange(undefined, undefined)).toEqual({ from: undefined, to: undefined });
     expect(endOfLagosDay("2028-02-28")).toBe("2028-02-29T00:00:00+01:00");
+  });
+
+  it("accepts only record ids shaped like UUIDs", () => {
+    expect(idParam("3c77b231-c193-4dfc-9ac1-e5d945bf4827")).toBe("3c77b231-c193-4dfc-9ac1-e5d945bf4827");
+    expect(idParam("3c77b231")).toBeUndefined();
+    expect(idParam(["3c77b231-c193-4dfc-9ac1-e5d945bf4827"])).toBeUndefined();
   });
 });
