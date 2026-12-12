@@ -13,6 +13,8 @@ import { IDENTITY_LABELS, identitySchema, type IdentityValues } from "@/features
 import { requestSalaryAccountAction } from "@/features/salary-account/actions";
 import type { KycStatus } from "@/lib/api/kyc";
 
+const UNEXPECTED_ERROR = "We couldn't send your request. Check your connection and try again.";
+
 type OpenAccountFormProps = {
   /** The ID the user verified in KYC: the account opens with the same one. */
   identity: NonNullable<KycStatus["identity"]>;
@@ -36,14 +38,22 @@ export function OpenAccountForm({ identity, submitLabel }: OpenAccountFormProps)
 
   async function onSubmit(values: IdentityValues) {
     setFormError(undefined);
-    const result = await requestSalaryAccountAction(values);
-    form.resetField("idNumber");
+    let result: Awaited<ReturnType<typeof requestSalaryAccountAction>>;
+    try {
+      result = await requestSalaryAccountAction(values);
+    } catch {
+      setFormError(UNEXPECTED_ERROR);
+      return;
+    } finally {
+      form.resetField("idNumber");
+    }
     if (result.status === "success") {
       router.refresh();
       return;
     }
     applyFieldErrors(form.setError, result.fieldErrors);
-    setFormError(result.message ?? result.fieldErrors?.idType);
+    // The form has no ID type input, so a type mismatch is shown in the alert.
+    setFormError(result.fieldErrors?.idType ?? result.message);
   }
 
   return (
