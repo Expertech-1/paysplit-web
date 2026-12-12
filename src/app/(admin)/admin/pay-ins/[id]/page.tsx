@@ -8,6 +8,7 @@ import { RefreshWhilePending } from "@/components/salary-account/refresh-while-p
 import { SplitBreakdown } from "@/components/splits/split-breakdown";
 import { StatusBadge } from "@/components/states/status-badge";
 import { fullName, PAY_IN_STATUS } from "@/features/admin/labels";
+import { isWaiting, payInProgress, type PayInProgress } from "@/features/admin/pay-in-progress";
 import { ADMIN_PATH, ADMIN_PAY_INS_PATH, adminSalaryPaymentPath, adminUserPath } from "@/features/admin/paths";
 import { adminCaller, orNotFound } from "@/features/admin/server";
 import { EXECUTION_STATUS } from "@/features/splits/labels";
@@ -17,20 +18,24 @@ import { formatMoney } from "@/lib/format/money";
 
 export const metadata: Metadata = { title: "Test pay-in" };
 
+const STILL_WAITING = "This page refreshes for about a minute; reload it to check again after that.";
+const NO_SPLIT_TEXT: Record<PayInProgress, string> = {
+  awaiting_provider: `The user's rules split the money once the provider confirms it. ${STILL_WAITING}`,
+  awaiting_split: `The provider confirmed the money; the split is starting. ${STILL_WAITING}`,
+  splitting: STILL_WAITING,
+  no_split: "No split ran: the user had no active rules, or nothing was left to split. The money stayed in their salary account.",
+  done: "Nothing was split because the pay-in failed.",
+};
+
 /** FR-32: a test pay-in's provider status and, once confirmed, the split it caused. */
 export default async function AdminPayInPage({ params }: PageProps<"/admin/pay-ins/[id]">) {
   const { id } = await params;
-  const payIn = await orNotFound(getPayIn(id, await adminCaller()));
+  const { payIn, progress } = await loadPayIn(id);
   const status = PAY_IN_STATUS[payIn.status];
-  // Refresh until the provider has answered and the split has finished.
-  const waiting =
-    payIn.status === "queued" ||
-    payIn.status === "pending" ||
-    (payIn.status === "confirmed" && (!payIn.split || payIn.split.status === "pending"));
 
   return (
     <div className="grid gap-6">
-      {waiting && <RefreshWhilePending />}
+      {isWaiting(progress) && <RefreshWhilePending />}
       <PageHeader
         title={`Test pay-in of ${formatMoney(payIn.submitted)}`}
         crumbs={[
@@ -83,14 +88,16 @@ export default async function AdminPayInPage({ params }: PageProps<"/admin/pay-i
       ) : (
         <Section title="Split">
           <EmptyState title="No split yet">
-            {payIn.status === "failed"
-              ? "Nothing was split because the pay-in failed."
-              : payIn.status === "confirmed"
-                ? "The split is being set up. This page refreshes on its own."
-                : "The user's rules split the money once the provider confirms it. This page refreshes on its own."}
+            {NO_SPLIT_TEXT[progress]}
           </EmptyState>
         </Section>
       )}
     </div>
   );
+}
+
+/** The pay-in and where it is, as of this request. */
+async function loadPayIn(id: string) {
+  const payIn = await orNotFound(getPayIn(id, await adminCaller()));
+  return { payIn, progress: payInProgress(payIn, Date.now()) };
 }

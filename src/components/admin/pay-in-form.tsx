@@ -23,7 +23,7 @@ import { payInFormSchema, type PayInFormValues } from "@/features/admin/schemas"
 import { formatMoney } from "@/lib/format/money";
 import { nairaToKobo } from "@/lib/format/money-input";
 
-type Review = { amount: string; idempotencyKey: string };
+type Review = { amount: string; amountMinor: string | null; idempotencyKey: string };
 
 type PayInFormProps = {
   user: { id: string; name: string };
@@ -46,7 +46,13 @@ export function PayInForm({ user, account }: PayInFormProps) {
 
   function onSubmit({ amount }: PayInFormValues) {
     setError(undefined);
-    setReview((current) => (current?.amount === amount ? current : { amount, idempotencyKey: crypto.randomUUID() }));
+    const amountMinor = nairaToKobo(amount);
+    // "250000" and "250,000.00" are the same pay-in, so they keep the same key.
+    setReview((current) =>
+      current?.amountMinor === amountMinor
+        ? { ...current, amount }
+        : { amount, amountMinor, idempotencyKey: crypto.randomUUID() },
+    );
     setOpen(true);
   }
 
@@ -56,7 +62,7 @@ export function PayInForm({ user, account }: PayInFormProps) {
     startTransition(async () => {
       let result;
       try {
-        result = await createPayInAction({ userId: user.id, ...review });
+        result = await createPayInAction({ userId: user.id, amount: review.amount, idempotencyKey: review.idempotencyKey });
       } catch (caught) {
         unstable_rethrow(caught); // Success redirects to the new pay-in.
         setError("We couldn't reach PaySplit. Check your connection, then try again.");
@@ -71,8 +77,6 @@ export function PayInForm({ user, account }: PayInFormProps) {
       setError(result.message ?? "That didn't work. Try again.");
     });
   }
-
-  const amountMinor = review ? nairaToKobo(review.amount) : null;
 
   return (
     <>
@@ -110,7 +114,7 @@ export function PayInForm({ user, account }: PayInFormProps) {
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Amount</dt>
               <dd className="text-right font-medium tabular-nums">
-                {amountMinor ? formatMoney({ amountMinor, currency: "NGN" }) : review?.amount}
+                {review?.amountMinor ? formatMoney({ amountMinor: review.amountMinor, currency: "NGN" }) : review?.amount}
               </dd>
             </div>
           </dl>

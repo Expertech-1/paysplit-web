@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <AppHeader homeHref={ADMIN_PATH} user={admin} navLabel="Admin">
-        <NavLink href={ADMIN_PATH}>Overview</NavLink>
+        <NavLink href={ADMIN_PATH} exact>Overview</NavLink>
         <NavLink href={ADMIN_USERS_PATH}>Users</NavLink>
         <NavLink href={ADMIN_SALARY_PAYMENTS_PATH}>Salary payments</NavLink>
         <NavLink href={ADMIN_PAY_INS_PATH}>Test pay-ins</NavLink>

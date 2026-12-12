@@ -20,7 +20,7 @@ const PAY_IN_MESSAGES: Record<string, string> = {
   PAY_IN_NOT_ALLOWED: "This user can't get a pay-in yet: they need approved identity verification and an active salary account.",
   TEST_PAY_INS_UNAVAILABLE: "Test pay-ins only run while the payment provider is in test mode.",
   PAYMENTS_UNAVAILABLE: "Payments are not set up on the server, so test pay-ins can't run right now.",
-  CONFLICT: "This review was already used. Close it and start the pay-in again.",
+  CONFLICT: "This review was already used for another pay-in. Change the amount, then review it again.",
   NOT_FOUND: "This user no longer exists.",
   FORBIDDEN: "Only admins can start pay-ins.",
 };
