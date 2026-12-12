@@ -13,7 +13,7 @@ const request = () =>
   new NextRequest("https://app.example/transactions/t1/receipt", { headers: { "x-real-ip": "203.0.113.9" } });
 
 const pdf = (): ApiFile => ({
-  body: new Response("%PDF-1.7").body as ReadableStream<Uint8Array>,
+  body: new TextEncoder().encode("%PDF-1.7").buffer as ArrayBuffer,
   contentType: "application/pdf",
   contentDisposition: "attachment; filename=paysplit-receipt-t1.pdf",
 });
@@ -41,7 +41,7 @@ describe("serveDownload", () => {
   it.each([
     [new ApiError(409, "RECEIPT_UNAVAILABLE", "Not yet"), "/transactions/t1?downloadError=not_ready"],
     [new ApiError(429, "RATE_LIMITED", "Slow down"), "/transactions/t1?downloadError=too_many"],
-    [new ApiError(400, "VALIDATION_ERROR", "Bad"), "/transactions/t1?downloadError=invalid"],
+    [new ApiError(400, "VALIDATION_ERROR", "Bad"), "/transactions/t1?downloadError=unavailable"],
     [new ApiError(404, "NOT_FOUND", "Nope"), "/transactions/t1"],
     [new ApiUnavailableError("down"), "/transactions/t1?downloadError=unavailable"],
     [new ApiError(401, "UNAUTHENTICATED", "Expired"), "/session-expired"],
@@ -49,6 +49,12 @@ describe("serveDownload", () => {
     const response = await serveDownload(request(), "/transactions/t1", () => Promise.reject(error));
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe(`https://app.example${location}`);
+  });
+
+  it("explains a bad request the user can fix", async () => {
+    const error = new ApiError(400, "VALIDATION_ERROR", "Bad");
+    const response = await serveDownload(request(), "/transactions", () => Promise.reject(error), "invalid");
+    expect(response.headers.get("location")).toBe("https://app.example/transactions?downloadError=invalid");
   });
 
   it("sends a signed-out browser to sign in without calling the API", async () => {

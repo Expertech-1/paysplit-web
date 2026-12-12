@@ -16,22 +16,24 @@ export type TransactionStatus = Schemas["TransactionStatus"];
 export type TransactionFilters = NonNullable<paths["/v1/transactions"]["get"]["parameters"]["query"]>;
 export type StatementRequest = paths["/v1/statements"]["get"]["parameters"]["query"];
 
-export const TRANSACTION_TYPES = [
-  "salary_received",
-  "test_pay_in",
-  "wallet_allocation",
-  "wallet_withdrawal",
-  "beneficiary_transfer",
-  "reversal",
-] as const satisfies readonly TransactionType[];
-
-export const TRANSACTION_STATUSES = [
-  "pending",
-  "retrying",
-  "successful",
-  "failed",
-  "reversed",
-] as const satisfies readonly TransactionStatus[];
+// Records keyed by the generated unions: adding a type or status to the API fails the typecheck here.
+const TYPES: Record<TransactionType, true> = {
+  salary_received: true,
+  test_pay_in: true,
+  wallet_allocation: true,
+  wallet_withdrawal: true,
+  beneficiary_transfer: true,
+  reversal: true,
+};
+const STATUSES: Record<TransactionStatus, true> = {
+  pending: true,
+  retrying: true,
+  successful: true,
+  failed: true,
+  reversed: true,
+};
+export const TRANSACTION_TYPES = Object.keys(TYPES) as [TransactionType, ...TransactionType[]];
+export const TRANSACTION_STATUSES = Object.keys(STATUSES) as [TransactionStatus, ...TransactionStatus[]];
 
 const partySchema = z.object({
   type: z.enum(["salary_account", "wallet", "beneficiary", "external"]),

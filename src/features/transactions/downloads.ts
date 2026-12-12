@@ -11,7 +11,6 @@ import type { DownloadError } from "./statement";
 type Caller = { accessToken: string; client: ClientContext };
 
 const ERROR_BY_STATUS: Partial<Record<number, DownloadError>> = {
-  400: "invalid",
   409: "not_ready",
   429: "too_many",
 };
@@ -31,6 +30,8 @@ export async function serveDownload(
   request: NextRequest,
   returnTo: string,
   load: (caller: Caller) => Promise<ApiFile>,
+  /** What a 400 means for this download, if the user can fix it. */
+  badRequest?: DownloadError,
 ): Promise<Response> {
   const back = (reason?: DownloadError) => backWithError(request, returnTo, reason);
 
@@ -56,6 +57,7 @@ export async function serveDownload(
     }
     // A transaction that is not the user's: its page shows "not found".
     if (error instanceof ApiError && error.status === 404) return back();
+    if (error instanceof ApiError && error.status === 400) return back(badRequest ?? "unavailable");
     if (error instanceof ApiError) return back(ERROR_BY_STATUS[error.status] ?? "unavailable");
     if (error instanceof ApiUnavailableError) return back("unavailable");
     throw error;

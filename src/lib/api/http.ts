@@ -74,9 +74,12 @@ export async function apiRequest({
 }
 
 /** A file the API generated (a receipt or statement), ready to stream to the browser. */
-export type ApiFile = { body: ReadableStream<Uint8Array>; contentType: string; contentDisposition: string };
+export type ApiFile = { body: ArrayBuffer; contentType: string; contentDisposition: string };
 
-/** GETs a file from paysplit-api. Errors arrive as JSON and throw like apiRequest's. */
+/**
+ * GETs a file from paysplit-api, read in full within the timeout (files are small), so a slow
+ * browser can never cut a half-sent file short. Errors arrive as JSON and throw like apiRequest's.
+ */
 export async function apiDownload({
   path,
   accessToken,
@@ -89,10 +92,14 @@ export async function apiDownload({
 
   const contentType = response.headers.get("content-type");
   const contentDisposition = response.headers.get("content-disposition");
-  if (!response.body || !contentType || !contentDisposition?.startsWith("attachment")) {
+  if (!contentType || !contentDisposition?.startsWith("attachment")) {
     throw new ApiUnavailableError(`GET ${path} did not return a file`);
   }
-  return { body: response.body, contentType, contentDisposition };
+  try {
+    return { body: await response.arrayBuffer(), contentType, contentDisposition };
+  } catch (error) {
+    throw new ApiUnavailableError(`GET ${path} was cut off`, { cause: error });
+  }
 }
 
 function buildHeaders(accept: string, body: unknown, accessToken?: string, client?: ClientContext): Headers {

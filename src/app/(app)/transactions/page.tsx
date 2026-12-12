@@ -14,7 +14,7 @@ import { listBeneficiaries } from "@/lib/api/beneficiaries";
 import { listTransactions, TRANSACTION_STATUSES, TRANSACTION_TYPES } from "@/lib/api/transactions";
 import { listWallets } from "@/lib/api/wallets";
 import { requireAccessToken } from "@/lib/auth/session";
-import { dayParam, oneOf, PAGE_SIZE, pageFrom, textParam } from "@/lib/list-params";
+import { dayParam, idParam, oneOf, PAGE_SIZE, pageFrom, textParam } from "@/lib/list-params";
 
 export const metadata: Metadata = { title: "Transactions" };
 
@@ -34,14 +34,8 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/tra
     search: textParam(params.search),
     type: oneOf(params.type, TRANSACTION_TYPES),
     status: oneOf(params.status, TRANSACTION_STATUSES),
-    walletId: oneOf(
-      params.walletId,
-      wallets.map((wallet) => wallet.id),
-    ),
-    beneficiaryId: oneOf(
-      params.beneficiaryId,
-      beneficiaries.map((beneficiary) => beneficiary.id),
-    ),
+    walletId: idParam(params.walletId),
+    beneficiaryId: idParam(params.beneficiaryId),
     ...dayRange(dayParam(params.from), dayParam(params.to)),
   };
   const { page, offset } = pageFrom(params.page);
