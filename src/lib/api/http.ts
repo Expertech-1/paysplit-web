@@ -5,6 +5,8 @@ import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
 
 const REQUEST_TIMEOUT_MS = 10_000;
+/** A year's statement is drawn on request, so give it longer. */
+const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 const apiErrorBodySchema = z.object({
   error: z.object({
@@ -63,7 +65,7 @@ export async function apiRequest({
   client,
   timeoutMs = REQUEST_TIMEOUT_MS,
 }: ApiRequest): Promise<unknown> {
-  const headers = buildHeaders(body, accessToken, client, getServerEnv().PROXY_SHARED_SECRET);
+  const headers = buildHeaders("application/json", body, accessToken, client);
   const response = await send(method, path, body, headers, timeoutMs);
   const payload = await readJson(response);
 
@@ -71,8 +73,31 @@ export async function apiRequest({
   throw toApiError(response.status, payload);
 }
 
-function buildHeaders(body: unknown, accessToken?: string, client?: ClientContext, proxySecret?: string): Headers {
-  const headers = new Headers({ Accept: "application/json" });
+/** A file the API generated (a receipt or statement), ready to stream to the browser. */
+export type ApiFile = { body: ReadableStream<Uint8Array>; contentType: string; contentDisposition: string };
+
+/** GETs a file from paysplit-api. Errors arrive as JSON and throw like apiRequest's. */
+export async function apiDownload({
+  path,
+  accessToken,
+  client,
+  timeoutMs = DOWNLOAD_TIMEOUT_MS,
+}: Omit<ApiRequest, "method" | "body">): Promise<ApiFile> {
+  const headers = buildHeaders("application/pdf, text/csv, application/json", undefined, accessToken, client);
+  const response = await send("GET", path, undefined, headers, timeoutMs);
+  if (!response.ok) throw toApiError(response.status, await readJson(response));
+
+  const contentType = response.headers.get("content-type");
+  const contentDisposition = response.headers.get("content-disposition");
+  if (!response.body || !contentType || !contentDisposition?.startsWith("attachment")) {
+    throw new ApiUnavailableError(`GET ${path} did not return a file`);
+  }
+  return { body: response.body, contentType, contentDisposition };
+}
+
+function buildHeaders(accept: string, body: unknown, accessToken?: string, client?: ClientContext): Headers {
+  const proxySecret = getServerEnv().PROXY_SHARED_SECRET;
+  const headers = new Headers({ Accept: accept });
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   // The API believes the forwarded IP only alongside the shared secret (paysplit-api src/http/client-ip.ts).

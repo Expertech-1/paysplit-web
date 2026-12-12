@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { AuditEventsTable } from "@/components/admin/audit-events-table";
-import { FilterForm, FilterInput, FilterSelect } from "@/components/admin/filter-form";
-import { Pagination } from "@/components/admin/pagination";
-import { EmptyState, Section } from "@/components/admin/section";
+import { FilterForm, FilterInput, FilterSelect } from "@/components/lists/filter-form";
+import { Pagination } from "@/components/lists/pagination";
+import { EmptyState, Section } from "@/components/lists/section";
 import { PageHeader } from "@/components/layout/page-header";
-import { dayParam, lagosDayRange, oneOf } from "@/features/admin/filters";
+import { dayParam, lagosDayRange, oneOf } from "@/lib/list-params";
 import { AUDIT_ACTION_GROUPS } from "@/features/admin/labels";
 import { ADMIN_AUDIT_LOG_PATH, ADMIN_PATH } from "@/features/admin/paths";
-import { PAGE_SIZE, pageFrom } from "@/features/admin/schemas";
+import { PAGE_SIZE, pageFrom } from "@/lib/list-params";
 import { adminCaller } from "@/features/admin/server";
 import { listAuditEvents } from "@/lib/api/admin";
 

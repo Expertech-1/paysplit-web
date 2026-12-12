@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-/** A titled card on admin pages; the heading labels the region for screen readers. */
+/** A titled card; the heading labels the region for screen readers. */
 export function Section({
   title,
   action,

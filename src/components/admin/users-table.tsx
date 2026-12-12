@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { DataTable } from "@/components/admin/section";
+import { DataTable } from "@/components/lists/section";
 import { StatusBadge } from "@/components/states/status-badge";
 import { fullName, INELIGIBLE_REASON, KYC_STATUS, SALARY_ACCOUNT_STATUS } from "@/features/admin/labels";
 import { adminUserPath, newPayInPathFor } from "@/features/admin/paths";

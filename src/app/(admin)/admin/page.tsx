@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PayInsTable } from "@/components/admin/pay-ins-table";
 import { ReceiptsTable } from "@/components/admin/receipts-table";
-import { EmptyState, Section } from "@/components/admin/section";
+import { EmptyState, Section } from "@/components/lists/section";
 import { StatCard } from "@/components/admin/stat-card";
 import { Button } from "@/components/ui/button";
 import { ADMIN_NEW_PAY_IN_PATH, ADMIN_PAY_INS_PATH, ADMIN_SALARY_PAYMENTS_PATH } from "@/features/admin/paths";

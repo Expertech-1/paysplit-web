@@ -2702,6 +2702,281 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transaction history, newest first (FR-22)
+         * @description Every movement of the caller's money from the ledger: salary received, wallet allocations, wallet-to-salary moves, beneficiary transfers and reversals, including pending, retrying and failed ones. Dates are Africa/Lagos days.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    type?: components["schemas"]["TransactionType"];
+                    status?: components["schemas"]["TransactionStatus"];
+                    walletId?: string;
+                    beneficiaryId?: string;
+                    /** @description First day included (Africa/Lagos). */
+                    from?: string;
+                    /** @description Last day included (Africa/Lagos). */
+                    to?: string;
+                    /** @description Description, reference or name contains. */
+                    search?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of transactions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransactionList"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One transaction with its provider reference, fee and split (FR-23) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The transaction */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transactions/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PDF receipt for a successful transaction (FR-23)
+         * @description 409 RECEIPT_UNAVAILABLE until the transaction is successful.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The receipt. Sent as an attachment with Cache-Control: no-store. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflicts with the current state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account statement for a period, as PDF or CSV (FR-22/23)
+         * @description The salary account and wallets together, over Africa/Lagos days from..to (at most 366 days). Opening balance + money in - money out = closing balance; moves between your own accounts are listed but change neither.
+         */
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                    format: "pdf" | "csv";
+                    currency?: "NGN";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The statement. Sent as an attachment with Cache-Control: no-store. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                        "text/csv": string;
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated or invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -3572,6 +3847,16 @@ export interface components {
              */
             idempotencyKey: string;
         };
+        /**
+         * @description salary_received: money paid into the salary account. test_pay_in: a PaySplit test pay-in, never real salary. wallet_allocation: salary moved to a wallet by a split. wallet_withdrawal: money moved from a wallet back to the salary account. beneficiary_transfer: a payout to a beneficiary. reversal: money returned to the salary account after a payout failed or was reversed.
+         * @enum {string}
+         */
+        TransactionType: "salary_received" | "test_pay_in" | "wallet_allocation" | "wallet_withdrawal" | "beneficiary_transfer" | "reversal";
+        /**
+         * @description pending: waiting for the bank. retrying: sent without a clear answer; it is checked with the bank and sent again if needed, never twice. successful, failed, reversed: final (only a successful payout can later be reversed).
+         * @enum {string}
+         */
+        TransactionStatus: "pending" | "retrying" | "successful" | "failed" | "reversed";
         CreateAdminPayInRequest: {
             /** Format: uuid */
             userId: string;
@@ -3897,6 +4182,85 @@ export interface components {
             accountName: string;
             fee: components["schemas"]["Money"] | null;
             failureReason: string | null;
+            completedAt: string | null;
+        };
+        TransactionList: {
+            transactions: components["schemas"]["TransactionSummary"][];
+            total: number;
+        };
+        TransactionSummary: {
+            /**
+             * Format: uuid
+             * @description The transaction reference.
+             */
+            id: string;
+            type: components["schemas"]["TransactionType"];
+            status: components["schemas"]["TransactionStatus"];
+            /**
+             * @description in: added to your money. out: left it. internal: moved between your accounts.
+             * @enum {string}
+             */
+            direction: "in" | "out" | "internal";
+            amount: components["schemas"]["Money"];
+            description: string;
+            /** @description Wallet or beneficiary category; "salary" for pay-ins. */
+            category: string | null;
+            source: components["schemas"]["TransactionParty"];
+            destination: components["schemas"]["TransactionParty"];
+            /** @description True once the transaction is successful. */
+            receiptAvailable: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TransactionParty: {
+            /** @enum {string} */
+            type: "salary_account" | "wallet" | "beneficiary" | "external";
+            /** @description The wallet or beneficiary id. */
+            id: string | null;
+            name: string;
+            /** @description Bank and masked account number, where known. */
+            detail: string | null;
+        };
+        Transaction: {
+            /**
+             * Format: uuid
+             * @description The transaction reference.
+             */
+            id: string;
+            type: components["schemas"]["TransactionType"];
+            status: components["schemas"]["TransactionStatus"];
+            /**
+             * @description in: added to your money. out: left it. internal: moved between your accounts.
+             * @enum {string}
+             */
+            direction: "in" | "out" | "internal";
+            amount: components["schemas"]["Money"];
+            description: string;
+            /** @description Wallet or beneficiary category; "salary" for pay-ins. */
+            category: string | null;
+            source: components["schemas"]["TransactionParty"];
+            destination: components["schemas"]["TransactionParty"];
+            /** @description True once the transaction is successful. */
+            receiptAvailable: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The payment provider's reference, where available. */
+            providerReference: string | null;
+            /** @description The provider's fee. PaySplit pays it: it is never taken from your money. */
+            fee: components["schemas"]["Money"] | null;
+            /** @description Why a transaction is not successful and what you can do next. */
+            statusNote: string | null;
+            /** @description The split and rule that made this transaction. */
+            split: {
+                /** Format: uuid */
+                executionId: string;
+                /** Format: uuid */
+                ruleId: string;
+                ruleName: string;
+            } | null;
+            /** @description For a reversal, the transaction it undid; for a returned payout, the reversal. */
+            relatedTransactionId: string | null;
+            narration: string | null;
             completedAt: string | null;
         };
         AdminOverview: {

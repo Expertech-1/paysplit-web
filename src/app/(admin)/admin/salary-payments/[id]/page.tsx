@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DetailsList } from "@/components/admin/details-list";
-import { EmptyState, Section } from "@/components/admin/section";
+import { EmptyState, Section } from "@/components/lists/section";
 import { PageHeader } from "@/components/layout/page-header";
 import { SplitBreakdown } from "@/components/splits/split-breakdown";
 import { StatusBadge } from "@/components/states/status-badge";

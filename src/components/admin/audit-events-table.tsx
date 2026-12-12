@@ -1,4 +1,4 @@
-import { DataTable } from "@/components/admin/section";
+import { DataTable } from "@/components/lists/section";
 import { fullName } from "@/features/admin/labels";
 import type { AuditEvent } from "@/lib/api/admin";
 import { formatDateTime } from "@/lib/format/date";

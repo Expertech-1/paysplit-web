@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DetailsList } from "@/components/admin/details-list";
 import { PayInsTable } from "@/components/admin/pay-ins-table";
 import { ReceiptsTable } from "@/components/admin/receipts-table";
-import { DataTable, EmptyState, Section } from "@/components/admin/section";
+import { DataTable, EmptyState, Section } from "@/components/lists/section";
 import { SplitsTable } from "@/components/admin/splits-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { StatusBadge } from "@/components/states/status-badge";

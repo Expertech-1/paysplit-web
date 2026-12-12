@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { dayParam, endOfLagosDay, lagosDayRange, oneOf, textParam } from "./filters";
+import { dayParam, endOfLagosDay, lagosDayRange, oneOf, textParam } from "./list-params";
 
-describe("admin list filters", () => {
+describe("list filters", () => {
   it("keeps trimmed text and drops empty, repeated or long values", () => {
     expect(textParam("  ada ")).toBe("ada");
     expect(textParam("   ")).toBeUndefined();

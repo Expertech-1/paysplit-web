@@ -24,15 +24,3 @@ export const adminProfileSchema = z.object({
 });
 export type AdminProfileValues = z.infer<typeof adminProfileSchema>;
 export type AdminProfileField = keyof AdminProfileValues;
-
-/**
- * Page number from the URL (1 when missing or not a number) and the API offset for it. Pages stop
- * where the API's offset limit does, so a hand-edited page number shows an empty page, not an error.
- */
-export const PAGE_SIZE = 20;
-const MAX_OFFSET = 100_000;
-const MAX_PAGE = MAX_OFFSET / PAGE_SIZE + 1;
-export function pageFrom(value: string | string[] | undefined): { page: number; offset: number } {
-  const page = typeof value === "string" && /^\d{1,6}$/.test(value) ? Math.min(Math.max(Number(value), 1), MAX_PAGE) : 1;
-  return { page, offset: (page - 1) * PAGE_SIZE };
-}
