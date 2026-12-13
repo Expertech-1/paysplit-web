@@ -93,6 +93,8 @@ const payInFields = {
   id: z.string(),
   status: z.enum(["queued", "pending", "confirmed", "failed"]),
   failureReason: z.string().nullable(),
+  // Only an https checkout is linked; anything else is dropped rather than failing the page.
+  checkoutUrl: z.url({ protocol: /^https$/ }).nullable().catch(null),
   user: person,
   admin: person.omit({ email: true }),
   submitted: moneySchema,

@@ -1141,8 +1141,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Ask for the salary account again (after a failure, or if KYC was approved before)
-         * @description Opening an account starts automatically when KYC is approved. Needs approved KYC (403 KYC_REQUIRED). Safe to repeat: an active account is returned unchanged. The provider answers in the background, so poll GET until status leaves pending. 503 PAYMENTS_UNAVAILABLE when payments are not configured.
+         * Open the salary account (or try again after a failure)
+         * @description Needs approved KYC (403 KYC_REQUIRED) and the same BVN or NIN the user verified (400 VALIDATION_ERROR naming idType or idNumber otherwise). The provider needs the number to open the account; it is passed through and never stored. Safe to repeat: an active account is returned unchanged. Usually answers with the account active; if it is still pending, poll GET until status leaves pending. Rate limited per user like KYC checks (429). 503 PAYMENTS_UNAVAILABLE when payments are not configured.
          */
         post: {
             parameters: {
@@ -1151,15 +1151,28 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpenSalaryAccountRequest"];
+                };
+            };
             responses: {
-                /** @description The salary account, usually pending */
+                /** @description The salary account */
                 202: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["SalaryAccount"];
+                    };
+                };
+                /** @description Invalid input or token */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
                 /** @description Not authenticated or invalid credentials */
@@ -1173,6 +1186,15 @@ export interface paths {
                 };
                 /** @description Not allowed */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Too many requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3472,7 +3494,7 @@ export interface paths {
         put?: never;
         /**
          * Start a test salary pay-in for an eligible customer (FR-32)
-         * @description Admins only: 403 FORBIDDEN for customers. The customer must be KYC approved with an active salary account (409 PAY_IN_NOT_ALLOWED). Runs only with the payment provider in test mode (409 TEST_PAY_INS_UNAVAILABLE). The pay-in starts queued; it is confirmed only by the provider's pay-in webhook, and then split with the customer's active rules. 201 for a new pay-in; 200 with the same one when the idempotencyKey was used before.
+         * @description Admins only: 403 FORBIDDEN for customers. The customer must be KYC approved with an active salary account (409 PAY_IN_NOT_ALLOWED). Runs only with the payment provider in test mode (409 TEST_PAY_INS_UNAVAILABLE). The pay-in starts queued, then becomes pending with a checkoutUrl: the admin opens it and pays with the sandbox's test card. It is confirmed only by the provider's pay-in webhook, and then split with the customer's active rules. 201 for a new pay-in; 200 with the same one when the idempotencyKey was used before.
          */
         post: {
             parameters: {
@@ -3842,6 +3864,12 @@ export interface components {
             /** @description JPEG data URL (data:image/jpeg;base64,...), at most 512 KiB. */
             selfie: string;
         };
+        OpenSalaryAccountRequest: {
+            /** @description The ID type the user verified in KYC (see GET /v1/kyc identity.type). */
+            idType: components["schemas"]["IdentityNumberType"];
+            /** @description The number the user verified in KYC. The provider needs it to open the account; PaySplit passes it through and never stores it. */
+            idNumber: string;
+        };
         ResolveAccountRequest: {
             bankCode: string;
             accountNumber: string;
@@ -4013,7 +4041,7 @@ export interface components {
         };
         SalaryAccount: {
             /**
-             * @description not_requested: KYC not approved yet or never asked. pending: the provider is opening it. failed: ask again with POST.
+             * @description not_requested: never asked (needs approved KYC). pending: the provider is opening it. failed: ask again with POST.
              * @enum {string}
              */
             status: "not_requested" | "pending" | "active" | "failed";
@@ -4463,6 +4491,8 @@ export interface components {
             id: string;
             status: components["schemas"]["AdminPayInStatus"];
             failureReason: string | null;
+            /** @description While pending: the provider's sandbox checkout. Open it and pay with the gateway's test card; the pay-in is confirmed by the provider's webhook. */
+            checkoutUrl: string | null;
             user: {
                 /** Format: uuid */
                 id: string;
@@ -4537,6 +4567,8 @@ export interface components {
             id: string;
             status: components["schemas"]["AdminPayInStatus"];
             failureReason: string | null;
+            /** @description While pending: the provider's sandbox checkout. Open it and pay with the gateway's test card; the pay-in is confirmed by the provider's webhook. */
+            checkoutUrl: string | null;
             user: {
                 /** Format: uuid */
                 id: string;

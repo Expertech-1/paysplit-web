@@ -2,6 +2,7 @@ import { CircleAlert, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import type { KycStatus } from "@/lib/api/kyc";
 import type { SalaryAccount } from "@/lib/api/salary-account";
 import { StatusBadge } from "@/components/states/status-badge";
 import { formatDateTime } from "@/lib/format/date";
@@ -10,26 +11,28 @@ import { formatMoney } from "@/lib/format/money";
 import { AccountNumberReveal } from "@/components/account/account-number-reveal";
 import { HideableAmount } from "./hideable-amount";
 import { RefreshWhilePending } from "./refresh-while-pending";
-import { RequestAccountButton } from "./request-account-button";
+import { OpenAccountForm } from "./open-account-form";
 
 type SalaryAccountCardProps = {
   account: SalaryAccount;
+  /** The ID KYC verified; null until the identity step passes. */
+  identity: KycStatus["identity"];
   kycApproved: boolean;
 };
 
 /** FR-07: the user's dedicated salary account, from "verify first" to balance and receipts. */
-export function SalaryAccountCard({ account, kycApproved }: SalaryAccountCardProps) {
+export function SalaryAccountCard(props: SalaryAccountCardProps) {
   return (
     <section aria-labelledby="salary-heading" className="grid gap-4 rounded-2xl border bg-card p-6">
       <h2 id="salary-heading" className="text-lg font-semibold">
         Salary account
       </h2>
-      <SalaryAccountBody account={account} kycApproved={kycApproved} />
+      <SalaryAccountBody {...props} />
     </section>
   );
 }
 
-function SalaryAccountBody({ account, kycApproved }: SalaryAccountCardProps) {
+function SalaryAccountBody({ account, identity, kycApproved }: SalaryAccountCardProps) {
   if (account.status === "active" && account.account) {
     return <ActiveAccount account={account} details={account.account} />;
   }
@@ -39,30 +42,31 @@ function SalaryAccountBody({ account, kycApproved }: SalaryAccountCardProps) {
         <RefreshWhilePending />
         <p role="status" className="flex items-start gap-2 text-muted-foreground">
           <Clock aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          We&apos;re opening your salary account with our banking partner. This usually takes a few seconds; the
-          details will appear here.
+          Our banking partner is still opening your salary account. The details will appear here as soon as it&apos;s
+          ready.
         </p>
       </>
     );
   }
-  if (account.status === "failed") {
+  if (kycApproved && identity && account.status === "failed") {
     return (
       <>
         <p className="flex items-start gap-2 text-destructive">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          We couldn&apos;t open your salary account. Try again; if it fails again, contact support.
+          We couldn&apos;t open your salary account. Check the number and try again; if it fails again, contact
+          support.
         </p>
-        <RequestAccountButton label="Try again" />
+        <OpenAccountForm identity={identity} submitLabel="Try again" />
       </>
     );
   }
-  if (kycApproved) {
+  if (kycApproved && identity) {
     return (
       <>
         <p className="text-muted-foreground">
           Get a dedicated account number your employer can pay your salary into.
         </p>
-        <RequestAccountButton label="Get my salary account" />
+        <OpenAccountForm identity={identity} submitLabel="Get my salary account" />
       </>
     );
   }
@@ -70,7 +74,7 @@ function SalaryAccountBody({ account, kycApproved }: SalaryAccountCardProps) {
     <>
       <p className="flex items-start gap-2 text-muted-foreground">
         <Lock aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-        Your salary account opens as soon as your identity is verified.
+        You can open your salary account once your identity is verified.
       </p>
       <Button asChild size="lg" variant="outline" className="w-fit">
         <Link href="/verify">Verify your identity</Link>

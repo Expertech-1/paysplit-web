@@ -3,7 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "@/lib/api/http";
-import { getKycStatus } from "@/lib/api/kyc";
+import { getKycStatus, type KycStatus } from "@/lib/api/kyc";
 import { getSalaryAccount, type SalaryAccount } from "@/lib/api/salary-account";
 import { requireAccessToken, SESSION_EXPIRED_PATH } from "@/lib/auth/session";
 
@@ -14,10 +14,12 @@ export async function SalaryAccountSection() {
   const caller = { accessToken: await requireAccessToken() };
   let account: SalaryAccount;
   let kycApproved: boolean;
+  let identity: KycStatus["identity"];
   try {
     const [loaded, kyc] = await Promise.all([getSalaryAccount(caller), getKycStatus(caller)]);
     account = loaded;
     kycApproved = kyc.status === "approved";
+    identity = kyc.identity;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(SESSION_EXPIRED_PATH);
     console.error("Salary account could not be loaded", { error: error instanceof Error ? error.name : "unknown" });
@@ -32,5 +34,5 @@ export async function SalaryAccountSection() {
       </section>
     );
   }
-  return <SalaryAccountCard account={account} kycApproved={kycApproved} />;
+  return <SalaryAccountCard account={account} identity={identity} kycApproved={kycApproved} />;
 }

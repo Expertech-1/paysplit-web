@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DetailsList } from "@/components/admin/details-list";
+import { Button } from "@/components/ui/button";
 import { EmptyState, Section } from "@/components/lists/section";
 import { PageHeader } from "@/components/layout/page-header";
 import { RefreshWhilePending } from "@/components/salary-account/refresh-while-pending";
@@ -50,6 +51,19 @@ export default async function AdminPayInPage({ params }: PageProps<"/admin/pay-i
           <p className="text-muted-foreground">{status.detail}</p>
           {payIn.failureReason && <p>Reason from the provider: {payIn.failureReason}</p>}
         </div>
+        {payIn.checkoutUrl && (
+          <div className="grid gap-2">
+            <p>
+              Pay it on the provider&apos;s sandbox checkout with the gateway&apos;s test card. The checkout brings you back
+              here when it is done.
+            </p>
+            <Button asChild size="lg" className="w-fit">
+              <a href={payIn.checkoutUrl} rel="noopener noreferrer">
+                Pay in the sandbox
+              </a>
+            </Button>
+          </div>
+        )}
         <DetailsList
           items={[
             [
